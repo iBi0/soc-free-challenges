@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Free interactive cybersecurity challenge: spot the phishing email.">
+<title>SOC Mini Challenge 001 — Spot the Phishing Email</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1120;--panel:#121c2d;--panel2:#172438;--line:#26364d;--text:#e8eef7;--muted:#9aabc2;--accent:#42d6b0;--red:#ff727d;--yellow:#f4c76b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#14263b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1040px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.08em;color:var(--accent);font-size:13px}.lang button,.primary,.secondary{border:1px solid var(--line);border-radius:10px;padding:9px 14px;background:var(--panel2);color:var(--text);cursor:pointer}.lang button.active,.primary{background:var(--accent);border-color:var(--accent);color:#06251e;font-weight:800}
+.hero{padding:34px 0 22px}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.12;margin:8px 0 12px}.sub{color:var(--muted);max-width:720px;margin:0}
+.meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.tag{border:1px solid var(--line);border-radius:99px;padding:5px 11px;color:#bdcbe0;font-size:12px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.card{background:linear-gradient(180deg,var(--panel),#101a2a);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+h2{font-size:19px;margin:0 0 14px}.mail{background:#0d1726;border:1px solid #2b3c53;border-radius:12px;overflow:hidden;margin-bottom:14px}
+.mailhead{padding:13px 15px;border-bottom:1px solid var(--line)}.mailhead strong{display:block;font-size:15px}.mailhead small{color:var(--muted)}
+.mailbody{padding:15px;color:#d9e3f0}.mailbody p{margin:0 0 12px}.mailbody .cta{display:inline-block;background:#e4edf8;color:#142238;padding:8px 13px;border-radius:7px;font-weight:800}
+.mailfoot{padding:10px 15px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.tabs button{background:var(--panel2);border:1px solid var(--line);color:var(--muted);padding:7px 10px;border-radius:8px;cursor:pointer}.tabs button.active{color:var(--accent);border-color:var(--accent)}
+.question{padding:14px 0;border-top:1px solid var(--line)}.question:first-of-type{border-top:0}.question p{margin:0 0 10px;font-weight:650}
+.option{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;margin:6px 0;border:1px solid var(--line);border-radius:9px;cursor:pointer;color:#cbd7e6}.option:hover{border-color:#52718d}.option input{margin-top:5px;accent-color:var(--accent)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.secondary{background:transparent}.result{display:none;margin-top:16px;padding:15px;border-radius:12px;border:1px solid var(--line);background:#0d1726}.result h3{margin:0 0 6px}.explain{border-top:1px solid var(--line);padding:10px 0}.good{color:var(--accent)}.bad{color:var(--red)}
+.notice{margin-top:18px;color:var(--muted);font-size:12px}.footer{text-align:center;color:#72839b;font-size:12px;margin-top:28px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{padding-top:18px}.hero{padding-top:26px}}
+[dir=rtl] body{text-align:right}[dir=rtl] .option{flex-direction:row-reverse}[dir=rtl] .mailhead small{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">SOC FREE CHALLENGES</div><div class="lang"><button id="enBtn" class="active" type="button">English</button> <button id="arBtn" type="button">العربية</button></div></header>
+<section class="hero">
+<div class="eyebrow" data-i18n="eyebrow">FREE CYBERSECURITY EXERCISE · 001</div>
+<h1 data-i18n="title">Spot the Phishing Email</h1>
+<p class="sub" data-i18n="intro">You are a junior SOC analyst. Review the simulated emails, identify the suspicious message, and answer the investigation questions. Take your time and look for evidence.</p>
+<div class="meta"><span class="tag" data-i18n="beginner">BEGINNER</span><span class="tag" data-i18n="category">EMAIL SECURITY</span><span class="tag" data-i18n="five">5 QUESTIONS</span><span class="tag">EN / AR</span></div>
+</section>
+<div class="layout">
+<section class="card"><h2 data-i18n="evidence">Evidence mailbox</h2><div class="tabs"><button class="active" data-mail="0" type="button">01</button><button data-mail="1" type="button">02</button><button data-mail="2" type="button">03</button></div><div id="email"></div><p class="notice" data-i18n="tip">Analyst tip: inspect the sender address, destination domain, urgency, and whether the request is expected.</p></section>
+<section class="card"><h2 data-i18n="assessment">Investigation questions</h2><div id="questions"></div><div class="actions"><button class="primary" id="submit" type="button" data-i18n="check">Check my answers</button><button class="secondary" id="reset" type="button" data-i18n="reset">Reset</button></div><div class="result" id="result" aria-live="polite"></div></section>
+</div>
+<p class="notice" data-i18n="disclaimer">Training simulation only. All people, organizations, addresses, and domains are fictional. The examples use the reserved .example domain and do not link to real websites.</p>
+<div class="footer">SOC Free Challenges · Learn. Investigate. Improve.</div>
+</div>
+<script>
+const data={
+en:{
+emails:[
+{from:"IT Service Desk <support@northstar-it.example>",to:"alex@northwind-demo.example",subject:"Scheduled password maintenance",date:"Monday, 09:14",body:"Hello Alex,<br><br>Our routine maintenance window is scheduled for Friday. No action is required from you. If you have questions, contact the service desk using the number in the company directory.<br><br>IT Service Desk",foot:"No links or attachments"},
+{from:"Northwind Payroll <payroll@northwind-payroll.example>",to:"alex@northwind-demo.example",subject:"Action required: payroll profile review",date:"Monday, 09:22",body:"Dear colleague,<br><br>We detected an issue with your payroll profile. To avoid a delay in your next payment, review your details immediately using the secure employee portal below.<br><br><span class='cta'>Review payroll profile</span><br><br>If you did not request this, please ignore this message.",foot:"Link destination shown in message: northwind-payroll-check.example"},
+{from:"Facilities Team <facilities@northwind-demo.example>",to:"alex@northwind-demo.example",subject:"Office maintenance notice",date:"Monday, 10:05",body:"Hi everyone,<br><br>The east meeting rooms will be unavailable tomorrow morning while maintenance checks the projector systems. Please use the west meeting rooms instead.<br><br>Facilities Team",foot:"Internal notice"}
+],
+qs:[
+{q:"Which email is the most suspicious?",a:["Email 01","Email 02","Email 03"],correct:1,why:"Email 02 uses a look-alike external domain, creates urgency around payroll, and asks the recipient to follow a link to review sensitive information."},
+{q:"What is the strongest warning sign in Email 02?",a:["It mentions a routine office update","The sender domain does not match the organization’s known domain","It has a short subject line"],correct:1,why:"The sender uses northwind-payroll.example rather than the organization’s northwind-demo.example domain. A mismatched domain is a strong indicator that needs verification."},
+{q:"What should the employee do first?",a:["Open the link to see whether it looks legitimate","Reply with their payroll details","Avoid the link and verify the request through a trusted channel"],correct:2,why:"Do not use the message’s link or reply with sensitive information. Verify through a known company portal or a trusted contact method."},
+{q:"Does the email prove that an account was compromised?",a:["Yes, definitely","No. The email alone does not prove account compromise","It proves payroll data was stolen"],correct:1,why:"A suspicious email is evidence of a possible phishing attempt, not proof that the recipient clicked, entered credentials, or suffered account compromise."},
+{q:"Which evidence should an analyst preserve?",a:["The original email, full headers, and reported URL as text","Only a screenshot of the subject","Nothing unless the user clicked"],correct:0,why:"Preserve the original message and full headers, and record the URL safely as text without visiting it. This supports later investigation."}
+]},
+ar:{
+emails:[
+{from:"مكتب دعم تقنية المعلومات <support@northstar-it.example>",to:"alex@northwind-demo.example",subject:"صيانة مجدولة لكلمة المرور",date:"الاثنين، 09:14",body:"مرحباً أليكس،<br><br>موعد الصيانة الدورية يوم الجمعة. لا يلزمك اتخاذ أي إجراء. إذا كانت لديك أسئلة، تواصل مع مكتب الدعم باستخدام الرقم الموجود في دليل الشركة.<br><br>مكتب دعم تقنية المعلومات",foot:"لا توجد روابط أو مرفقات"},
+{from:"رواتب نورثويند <payroll@northwind-payroll.example>",to:"alex@northwind-demo.example",subject:"إجراء مطلوب: مراجعة ملف الرواتب",date:"الاثنين، 09:22",body:"عزيزي الموظف،<br><br>رصدنا مشكلة في ملف الرواتب الخاص بك. لتجنب تأخير دفعتك القادمة، يرجى مراجعة بياناتك فوراً عبر بوابة الموظفين الآمنة أدناه.<br><br><span class='cta'>مراجعة ملف الرواتب</span><br><br>إذا لم تطلب ذلك، فتجاهل هذه الرسالة.",foot:"وجهة الرابط المذكورة: northwind-payroll-check.example"},
+{from:"فريق المرافق <facilities@northwind-demo.example>",to:"alex@northwind-demo.example",subject:"تنبيه صيانة المكاتب",date:"الاثنين، 10:05",body:"مرحباً بالجميع،<br><br>ستكون غرف الاجتماعات الشرقية غير متاحة صباح الغد بسبب فحص أجهزة العرض. يرجى استخدام غرف الاجتماعات الغربية بدلاً منها.<br><br>فريق المرافق",foot:"إشعار داخلي"}
+],
+qs:[
+{q:"أي رسالة هي الأكثر إثارة للشك؟",a:["الرسالة 01","الرسالة 02","الرسالة 03"],correct:1,why:"الرسالة 02 تستخدم نطاقاً خارجياً مشابهاً لاسم الشركة، وتخلق استعجالاً متعلقاً بالرواتب، وتطلب فتح رابط لمراجعة معلومات حساسة."},
+{q:"ما أقوى علامة تحذير في الرسالة 02؟",a:["تذكر تحديثاً مكتبياً روتينياً","نطاق المرسل لا يطابق نطاق المؤسسة المعروف","عنوانها قصير"],correct:1,why:"المرسل يستخدم northwind-payroll.example بدلاً من نطاق المؤسسة northwind-demo.example. اختلاف النطاق علامة قوية تستحق التحقق."},
+{q:"ما أول إجراء ينبغي للموظف اتخاذه؟",a:["فتح الرابط لمعرفة إن كان يبدو موثوقاً","الرد وإرسال بيانات الرواتب","تجنب الرابط والتحقق عبر قناة موثوقة"],correct:2,why:"لا تستخدم الرابط الموجود في الرسالة ولا ترسل معلومات حساسة. تحقق عبر بوابة الشركة المعروفة أو وسيلة اتصال موثوقة."},
+{q:"هل تثبت الرسالة أن الحساب تعرض للاختراق؟",a:["نعم بالتأكيد","لا، الرسالة وحدها لا تثبت اختراق الحساب","تثبت سرقة بيانات الرواتب"],correct:1,why:"الرسالة المشبوهة دليل على محاولة تصيد محتملة، وليست إثباتاً أن المستلم ضغط الرابط أو أدخل بياناته أو تعرض حسابه للاختراق."},
+{q:"ما الأدلة التي ينبغي للمحلل الاحتفاظ بها؟",a:["الرسالة الأصلية والترويسات الكاملة والرابط كنص","صورة لعنوان الرسالة فقط","لا شيء ما لم يضغط المستخدم"],correct:0,why:"احتفظ بالرسالة الأصلية وترويساتها الكاملة، وسجل الرابط كنص دون زيارته. هذا يساعد في التحقيق لاحقاً."}
+]}
+};
+let lang="en",mailIndex=0;
+const t={en:{eyebrow:"FREE CYBERSECURITY EXERCISE · 001",title:"Spot the Phishing Email",intro:"You are a junior SOC analyst. Review the simulated emails, identify the suspicious message, and answer the investigation questions. Take your time and look for evidence.",beginner:"BEGINNER",category:"EMAIL SECURITY",five:"5 QUESTIONS",evidence:"Evidence mailbox",assessment:"Investigation questions",tip:"Analyst tip: inspect the sender address, destination domain, urgency, and whether the request is expected.",check:"Check my answers",reset:"Reset",disclaimer:"Training simulation only. All people, organizations, addresses, and domains are fictional. The examples use the reserved .example domain and do not link to real websites.",score:"Your score",review:"Answer review",unanswered:"Please answer all five questions before checking.",correct:"Correct",incorrect:"Incorrect"},
+ar:{eyebrow:"تدريب مجاني في الأمن السيبراني · 001",title:"اكتشف رسالة التصيد الاحتيالي",intro:"أنت محلل SOC مبتدئ. راجع رسائل البريد المحاكية، وحدد الرسالة المشبوهة، ثم أجب عن أسئلة التحقيق. خذ وقتك وابحث عن الأدلة.",beginner:"مبتدئ",category:"أمن البريد الإلكتروني",five:"5 أسئلة",evidence:"صندوق البريد والأدلة",assessment:"أسئلة التحقيق",tip:"نصيحة المحلل: افحص عنوان المرسل والنطاق واللغة المستعجلة، وهل الطلب متوقع أم لا.",check:"تحقق من إجاباتي",reset:"إعادة المحاولة",disclaimer:"هذه محاكاة تدريبية فقط. جميع الأشخاص والمؤسسات والعناوين والنطاقات خيالية. تستخدم الأمثلة نطاق .example المحجوز ولا ترتبط بمواقع حقيقية.",score:"نتيجتك",review:"مراجعة الإجابات",unanswered:"يرجى الإجابة عن الأسئلة الخمسة قبل التحقق.",correct:"صحيح",incorrect:"غير صحيح"}
+};
+function renderMail(){const e=data[lang].emails[mailIndex];document.getElementById("email").innerHTML=`<div class="mail"><div class="mailhead"><strong>${esc(e.subject)}</strong><small>${esc(e.from)}<br>${lang==="ar"?"إلى":"To"}: ${esc(e.to)} · ${esc(e.date)}</small></div><div class="mailbody">${e.body}</div><div class="mailfoot">${esc(e.foot)}</div></div>`;document.querySelectorAll("[data-mail]").forEach(b=>b.classList.toggle("active",+b.dataset.mail===mailIndex))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderQuestions(){document.getElementById("questions").innerHTML=data[lang].qs.map((q,i)=>`<div class="question"><p>${i+1}. ${q.q}</p>${q.a.map((a,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}"><span>${a}</span></label>`).join("")}</div>`).join("");document.getElementById("result").style.display="none"}
+function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t[l][el.dataset.i18n]);document.getElementById("enBtn").classList.toggle("active",l==="en");document.getElementById("arBtn").classList.toggle("active",l==="ar");renderMail();renderQuestions()}
+document.querySelectorAll("[data-mail]").forEach(b=>b.addEventListener("click",()=>{mailIndex=+b.dataset.mail;renderMail()}));
+document.getElementById("enBtn").onclick=()=>setLang("en");document.getElementById("arBtn").onclick=()=>setLang("ar");
+document.getElementById("reset").onclick=renderQuestions;
+document.getElementById("submit").onclick=()=>{const qs=data[lang].qs;let chosen=qs.map((q,i)=>document.querySelector(`input[name="q${i}"]:checked`));if(chosen.some(x=>!x)){alert(t[lang].unanswered);return}let score=0;chosen.forEach((x,i)=>{if(+x.value===qs[i].correct)score++});let out=`<h3>${t[lang].score}: <span class="${score>=4?"good":"bad"}">${score}/5</span></h3><p>${t[lang].review}</p>`;qs.forEach((q,i)=>{let ok=+chosen[i].value===q.correct;out+=`<div class="explain"><strong class="${ok?"good":"bad"}">${i+1}. ${ok?t[lang].correct:t[lang].incorrect}</strong><p>${q.why}</p></div>`});let r=document.getElementById("result");r.innerHTML=out;r.style.display="block";r.scrollIntoView({behavior:"smooth",block:"nearest"})};
+setLang("en");
+</script>
+</body></html>
