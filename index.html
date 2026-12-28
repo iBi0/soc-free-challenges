@@ -188,13 +188,6 @@ header {
     background: #45e9ad;
 }
 
-.level-card a.disabled {
-    background: #27363d;
-    color: #89979e;
-    cursor: not-allowed;
-    pointer-events: none;
-}
-
 .notice {
     max-width: 1060px;
     margin: 0 auto 65px;
@@ -267,6 +260,7 @@ header {
 
 <header>
     <div class="logo">SOC <span>CHALLENGES</span></div>
+
     <button class="lang-btn" onclick="toggleLanguage()" id="langButton">
         العربية
     </button>
@@ -275,7 +269,9 @@ header {
 <main>
 
 <section class="hero">
-    <div class="tag" data-en="FREE CYBERSECURITY TRAINING"
+
+    <div class="tag"
+         data-en="FREE CYBERSECURITY TRAINING"
          data-ar="تدريب مجاني في الأمن السيبراني">
         FREE CYBERSECURITY TRAINING
     </div>
@@ -287,15 +283,17 @@ header {
 
     <p data-en="Explore realistic cybersecurity scenarios, examine digital evidence, investigate security alerts, and test your analytical skills through interactive challenges."
        data-ar="استكشف سيناريوهات واقعية في الأمن السيبراني، وافحص الأدلة الرقمية، وحقق في التنبيهات الأمنية، واختبر مهاراتك التحليلية من خلال تحديات تفاعلية.">
-       Explore realistic cybersecurity scenarios, examine digital evidence,
-       investigate security alerts, and test your analytical skills through
-       interactive challenges.
+        Explore realistic cybersecurity scenarios, examine digital evidence,
+        investigate security alerts, and test your analytical skills through
+        interactive challenges.
     </p>
+
 </section>
 
 <section class="section">
 
     <div class="section-title">
+
         <h2 data-en="Choose Your Difficulty"
             data-ar="اختر مستوى التحدي">
             Choose Your Difficulty
@@ -303,22 +301,24 @@ header {
 
         <p data-en="Select a level to start your investigation."
            data-ar="اختر المستوى المناسب لك وابدأ التحقيق.">
-           Select a level to start your investigation.
+            Select a level to start your investigation.
         </p>
+
     </div>
 
     <div class="levels">
 
         <!-- EASY -->
         <div class="level-card">
+
             <div class="level-number">LEVEL 01</div>
 
             <h3 data-en="Easy" data-ar="سهل">Easy</h3>
 
             <p data-en="A beginner-friendly investigation designed to introduce you to security alerts, digital evidence, and basic SOC analysis."
                data-ar="تحقيق مناسب للمبتدئين، يعرّفك على التنبيهات الأمنية والأدلة الرقمية وأساسيات التحليل داخل مركز العمليات الأمنية.">
-               A beginner-friendly investigation designed to introduce you
-               to security alerts, digital evidence, and basic SOC analysis.
+                A beginner-friendly investigation designed to introduce you
+                to security alerts, digital evidence, and basic SOC analysis.
             </p>
 
             <div class="level-info"
@@ -330,20 +330,22 @@ header {
             <a href="soc-easy.html"
                data-en="Start Easy Challenge →"
                data-ar="ابدأ التحدي السهل ←">
-               Start Easy Challenge →
+                Start Easy Challenge →
             </a>
+
         </div>
 
         <!-- MEDIUM -->
         <div class="level-card">
+
             <div class="level-number">LEVEL 02</div>
 
             <h3 data-en="Medium" data-ar="متوسط">Medium</h3>
 
             <p data-en="Investigate more complex incidents, connect multiple clues, and make decisions based on different sources of evidence."
                data-ar="حقق في حوادث أكثر تعقيدًا، واربط بين عدة أدلة، واتخذ قراراتك اعتمادًا على مصادر معلومات مختلفة.">
-               Investigate more complex incidents, connect multiple clues,
-               and make decisions based on different sources of evidence.
+                Investigate more complex incidents, connect multiple clues,
+                and make decisions based on different sources of evidence.
             </p>
 
             <div class="level-info"
@@ -352,24 +354,25 @@ header {
                 Difficulty: Intermediate
             </div>
 
-            <a href="soc-medium.html"
-               class="disabled"
-               data-en="Coming Soon"
-               data-ar="قريبًا">
-               Coming Soon
+            <a href="Soc-medium.html"
+               data-en="Start Medium Challenge →"
+               data-ar="ابدأ التحدي المتوسط ←">
+                Start Medium Challenge →
             </a>
+
         </div>
 
         <!-- HARD -->
         <div class="level-card">
+
             <div class="level-number">LEVEL 03</div>
 
             <h3 data-en="Hard" data-ar="صعب">Hard</h3>
 
             <p data-en="Take on advanced investigations that require deeper analysis, critical thinking, and careful correlation of evidence."
                data-ar="واجه تحقيقات متقدمة تتطلب تحليلًا أعمق وتفكيرًا نقديًا وربطًا دقيقًا بين الأدلة.">
-               Take on advanced investigations that require deeper analysis,
-               critical thinking, and careful correlation of evidence.
+                Take on advanced investigations that require deeper analysis,
+                critical thinking, and careful correlation of evidence.
             </p>
 
             <div class="level-info"
@@ -378,21 +381,24 @@ header {
                 Difficulty: Advanced
             </div>
 
-            <a href="soc-hard.html"
-               class="disabled"
-               data-en="Coming Soon"
-               data-ar="قريبًا">
-               Coming Soon
+            <a href="Soc-hard.html"
+               data-en="Start Hard Challenge →"
+               data-ar="ابدأ التحدي الصعب ←">
+                Start Hard Challenge →
             </a>
+
         </div>
 
     </div>
+
 </section>
 
 <section class="notice">
+
     <div class="notice-icon">ⓘ</div>
 
     <div>
+
         <h3 data-en="About This Training Environment"
             data-ar="حول هذه البيئة التعليمية">
             About This Training Environment
@@ -400,51 +406,62 @@ header {
 
         <p data-en="SOC Free Challenges is an educational cybersecurity training environment. All scenarios, organizations, users, events, and evidence presented in these challenges are fictional and created for learning purposes. The exercises are designed to help learners practice investigation, evidence analysis, and security decision-making in a safe environment. No real systems are targeted, and no actual security incidents are being reported."
            data-ar="SOC Free Challenges هي بيئة تعليمية للتدريب على الأمن السيبراني. جميع السيناريوهات والمؤسسات والمستخدمين والأحداث والأدلة المعروضة في هذه التحديات خيالية ومُنشأة لأغراض التعلم فقط. صُممت التمارين لمساعدة المتعلمين على ممارسة التحقيق وتحليل الأدلة واتخاذ القرارات الأمنية في بيئة آمنة. لا تستهدف هذه التمارين أي أنظمة حقيقية، ولا تمثل بلاغات عن حوادث أمنية فعلية.">
-           SOC Free Challenges is an educational cybersecurity training
-           environment. All scenarios, organizations, users, events, and
-           evidence presented in these challenges are fictional and created
-           for learning purposes. The exercises are designed to help learners
-           practice investigation, evidence analysis, and security
-           decision-making in a safe environment. No real systems are targeted,
-           and no actual security incidents are being reported.
+            SOC Free Challenges is an educational cybersecurity training
+            environment. All scenarios, organizations, users, events, and
+            evidence presented in these challenges are fictional and created
+            for learning purposes. The exercises are designed to help learners
+            practice investigation, evidence analysis, and security
+            decision-making in a safe environment. No real systems are targeted,
+            and no actual security incidents are being reported.
         </p>
+
     </div>
+
 </section>
 
 </main>
 
 <footer class="footer">
+
     <p>
         <span>SOC FREE CHALLENGES</span>
         &nbsp; | &nbsp;
+
         <span data-en="Learn. Investigate. Improve."
               data-ar="تعلّم. حقّق. تطوّر.">
             Learn. Investigate. Improve.
         </span>
     </p>
+
     <p style="margin-top:7px;">
         Educational Project &copy; 2026
     </p>
+
 </footer>
 
 <script>
 let currentLanguage = "en";
 
 function toggleLanguage() {
+
     currentLanguage = currentLanguage === "en" ? "ar" : "en";
 
     document.documentElement.lang = currentLanguage;
+
     document.documentElement.dir =
         currentLanguage === "ar" ? "rtl" : "ltr";
 
     document.querySelectorAll("[data-en]").forEach(element => {
+
         element.innerHTML = element.getAttribute(
             "data-" + currentLanguage
         );
+
     });
 
     document.getElementById("langButton").textContent =
         currentLanguage === "en" ? "العربية" : "English";
+
 }
 </script>
 
