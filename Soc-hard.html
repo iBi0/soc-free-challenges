@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOC CASE 003 | The Hunt for Root</title>
+<style>
+:root {
+    --bg:#080d12;
+    --panel:#111a22;
+    --panel2:#16232c;
+    --green:#19d18b;
+    --muted:#9aabb5;
+    --border:#263943;
+    --white:#f1f5f7;
+    --red:#ff6262;
+    --yellow:#f2c35b;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--white);
+    font-family:Arial,sans-serif;
+    line-height:1.6;
+}
+button {font:inherit;cursor:pointer}
+header {
+    padding:18px 6%;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+}
+.logo {font-weight:bold;letter-spacing:1px}
+.logo span {color:var(--green)}
+button {
+    border:1px solid var(--green);
+    background:transparent;
+    color:var(--green);
+    border-radius:6px;
+    padding:9px 14px;
+}
+button:hover {background:var(--green);color:#06120d}
+button.primary {
+    background:var(--green);
+    color:#06120d;
+    font-weight:bold;
+}
+button.primary:hover {background:#45e9ad}
+button:disabled {opacity:.4;cursor:not-allowed}
+.container {max-width:1150px;margin:auto;padding:25px 20px 60px}
+.hero {
+    padding:30px;
+    background:linear-gradient(135deg,#241719,#111a22 65%);
+    border:1px solid #713d3d;
+    border-radius:12px;
+    margin-bottom:25px;
+}
+.tag {color:var(--green);font-size:12px;letter-spacing:2px}
+.hero h1 {font-size:clamp(28px,5vw,42px);margin:10px 0}
+.hero p {color:var(--muted);max-width:800px}
+.meta {display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.meta span {
+    border:1px solid var(--border);
+    background:#0b141a;
+    border-radius:5px;
+    padding:5px 10px;
+    color:#cbd6dc;
+    font-size:12px;
+}
+.section-title {margin:32px 0 15px}
+.section-title h2 {font-size:22px;margin:0}
+.section-title p {color:var(--muted);font-size:13px}
+.progress-wrap {
+    height:7px;background:#1e3038;border-radius:10px;
+    overflow:hidden;margin:15px 0 25px;
+}
+#progress {width:0%;height:100%;background:var(--green);transition:.3s}
+.evidence-grid {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+}
+.evidence {
+    background:var(--panel);
+    border:1px solid var(--border);
+    padding:16px;
+    border-radius:8px;
+    cursor:pointer;
+    text-align:left;
+    color:var(--white);
+    width:100%;
+}
+.evidence:hover,.evidence.active {
+    border-color:var(--green);background:var(--panel2)
+}
+.evidence strong {display:block;font-size:14px;margin:5px 0}
+.evidence small {color:var(--muted)}
+.evidence .number {color:var(--green);font-size:11px;letter-spacing:1px}
+.viewer {
+    margin-top:18px;background:var(--panel);
+    border:1px solid var(--border);border-radius:9px;overflow:hidden;
+}
+.viewer-head {
+    padding:14px 18px;background:#15232b;
+    border-bottom:1px solid var(--border);
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.viewer-head h3 {margin:0;font-size:15px}
+.viewer-body {padding:18px;overflow-x:auto}
+pre {
+    color:#c9e7d9;background:#080f13;padding:17px;
+    border-radius:6px;overflow-x:auto;
+    font:12px/1.8 Consolas,monospace;white-space:pre;
+}
+.evidence-note {color:var(--muted);font-size:13px;margin-top:12px}
+.timeline {
+    border-left:2px solid #713d3d;
+    margin:20px 0 10px 8px;padding-left:22px;
+}
+.event {position:relative;margin-bottom:20px}
+.event:before {
+    content:"";position:absolute;left:-29px;top:7px;
+    width:10px;height:10px;background:var(--green);border-radius:50%;
+}
+.event time {color:var(--green);font:12px Consolas,monospace}
+.event p {margin:3px 0;color:#cbd6dc;font-size:14px}
+.quiz {
+    background:var(--panel);border:1px solid var(--border);
+    border-radius:10px;padding:22px;margin-top:15px;
+}
+.question {padding:20px 0;border-bottom:1px solid var(--border)}
+.question:last-child {border:0}
+.question h3 {font-size:15px;margin:0 0 13px}
+.qnum {color:var(--green);font-size:11px;letter-spacing:1px}
+.option {
+    display:flex;align-items:flex-start;gap:10px;
+    background:#0b141a;border:1px solid var(--border);
+    border-radius:6px;padding:11px;margin:8px 0;
+    cursor:pointer;font-size:14px;
+}
+.option:hover {border-color:#27835f}
+.option input {accent-color:var(--green);margin-top:4px}
+.actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.result {
+    display:none;margin-top:22px;padding:22px;
+    background:#10221b;border:1px solid #246b4b;border-radius:9px;
+}
+.result h2 {color:var(--green)}
+.score {font-size:38px;font-weight:bold;margin:8px 0}
+.explanation {
+    border-top:1px solid #28513e;padding:13px 0;
+    font-size:13px;color:#d1ded7;
+}
+.explanation strong {color:var(--green)}
+.notice {
+    padding:17px;margin-top:30px;
+    border:1px solid #66552c;background:#211d12;
+    border-radius:8px;color:#d9c99c;font-size:13px;
+}
+footer {
+    text-align:center;border-top:1px solid var(--border);
+    color:#71828c;padding:22px;font-size:12px;
+}
+[dir="rtl"] {font-family:Tahoma,Arial,sans-serif}
+[dir="rtl"] .timeline {
+    border-left:0;border-right:2px solid #713d3d;
+    margin-left:0;margin-right:8px;
+    padding-left:0;padding-right:22px;
+}
+[dir="rtl"] .event:before {left:auto;right:-29px}
+[dir="rtl"] .evidence {text-align:right}
+[dir="rtl"] .option {text-align:right}
+@media(max-width:700px) {
+    .evidence-grid {grid-template-columns:1fr}
+    header {padding:15px 4%}
+    .container {padding:18px 13px 45px}
+    .hero {padding:20px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">SOC <span>FREE CHALLENGES</span></div>
+    <button onclick="toggleLanguage()" id="languageButton">العربية</button>
+</header>
+
+<main class="container">
+
+<section class="hero">
+    <div class="tag"
+         data-en="DIGITAL FORENSICS / LINUX INCIDENT RESPONSE"
+         data-ar="التحقيق الجنائي الرقمي / الاستجابة لحوادث لينكس">
+        DIGITAL FORENSICS / LINUX INCIDENT RESPONSE
+    </div>
+
+    <h1 data-en="THE HUNT FOR ROOT"
+        data-ar="البحث عن صلاحيات ROOT">
+        THE HUNT FOR ROOT
+    </h1>
+
+    <p data-en="A critical Linux server has been compromised. The security team discovered suspicious authentication records, unexpected privilege changes, and unusual outbound traffic. Your mission is to reconstruct the intrusion, identify the attacker's actions, and determine what can actually be proven."
+       data-ar="تعرض خادم Linux حساس للاختراق. اكتشف فريق الأمن سجلات مصادقة مشبوهة وتغييرات غير متوقعة في الصلاحيات واتصالات صادرة غير معتادة. مهمتك إعادة بناء عملية التسلل وتحديد تصرفات المهاجم ومعرفة ما يمكن إثباته فعليًا.">
+       A critical Linux server has been compromised. The security team discovered suspicious authentication records, unexpected privilege changes, and unusual outbound traffic. Your mission is to reconstruct the intrusion, identify the attacker's actions, and determine what can actually be proven.
+    </p>
+
+    <div class="meta">
+        <span>CASE-003</span>
+        <span data-en="DIFFICULTY: HARD" data-ar="الصعوبة: صعب">DIFFICULTY: HARD</span>
+        <span data-en="10 EVIDENCE ITEMS" data-ar="10 أدلة">10 EVIDENCE ITEMS</span>
+        <span data-en="15 QUESTIONS" data-ar="15 سؤالًا">15 QUESTIONS</span>
+    </div>
+</section>
+
+<div class="section-title">
+    <h2 data-en="Investigation Workspace" data-ar="مساحة التحقيق">Investigation Workspace</h2>
+    <p data-en="Inspect all evidence sources and correlate their timestamps."
+       data-ar="افحص جميع مصادر الأدلة واربط التوقيتات بينها.">
+       Inspect all evidence sources and correlate their timestamps.
+    </p>
+</div>
+
+<div class="progress-wrap">
+    <div id="progress"></div>
+</div>
+
+<div class="evidence-grid" id="evidenceGrid"></div>
+
+<div class="viewer">
+    <div class="viewer-head">
+        <h3 id="evidenceTitle">Select an evidence item</h3>
+        <span class="tag">FORENSIC VIEWER</span>
+    </div>
+    <div class="viewer-body">
+        <pre id="evidenceContent">Choose an evidence item above to inspect its contents.</pre>
+        <div class="evidence-note" id="evidenceNote"></div>
+    </div>
+</div>
+
+<div class="section-title">
+    <h2 data-en="Incident Timeline" data-ar="التسلسل الزمني للحادثة">Incident Timeline</h2>
+    <p data-en="Initial timeline assembled from multiple system records."
+       data-ar="خط زمني أولي تم تجميعه من سجلات أنظمة متعددة.">
+       Initial timeline assembled from multiple system records.
+    </p>
+</div>
+
+<div class="timeline">
+    <div class="event">
+        <time>02:11:08 UTC</time>
+        <p data-en="Repeated SSH authentication failures from an unfamiliar external address."
+           data-ar="محاولات SSH فاشلة متكررة من عنوان خارجي غير مألوف.">
+           Repeated SSH authentication failures from an unfamiliar external address.
+        </p>
+    </div>
+    <div class="event">
+        <time>02:14:32 UTC</time>
+        <p data-en="A successful SSH login is recorded for the deploy account."
+           data-ar="تسجيل دخول SSH ناجح لحساب deploy.">
+           A successful SSH login is recorded for the deploy account.
+        </p>
+    </div>
+    <div class="event">
+        <time>02:19:47 UTC</time>
+        <p data-en="A privileged command is executed through sudo."
+           data-ar="تنفيذ أمر بصلاحيات مرتفعة عبر sudo.">
+           A privileged command is executed through sudo.
+        </p>
+    </div>
+    <div class="event">
+        <time>02:26:15 UTC</time>
+        <p data-en="An unexpected scheduled task is discovered."
+           data-ar="اكتشاف مهمة مجدولة غير متوقعة.">
+           An unexpected scheduled task is discovered.
+        </p>
+    </div>
+    <div class="event">
+        <time>02:34:51 UTC</time>
+        <p data-en="The server establishes an unusual outbound connection."
+           data-ar="إنشاء اتصال صادر غير معتاد من الخادم.">
+           The server establishes an unusual outbound connection.
+        </p>
+    </div>
+    <div class="event">
+        <time>03:05:00 UTC</time>
+        <p data-en="The incident response team isolates the server."
+           data-ar="قام فريق الاستجابة للحوادث بعزل الخادم.">
+           The incident response team isolates the server.
+        </p>
+    </div>
+</div>
+
+<div class="section-title">
+    <h2 data-en="Advanced Knowledge Assessment"
+        data-ar="اختبار المعرفة المتقدم">
+        Advanced Knowledge Assessment
+    </h2>
+    <p data-en="Answer all 15 questions. Results and explanations appear only after submission."
+       data-ar="أجب عن الأسئلة الخمسة عشر. تظهر النتيجة والتفسيرات بعد التسليم فقط.">
+       Answer all 15 questions. Results and explanations appear only after submission.
+    </p>
+</div>
+
+<div class="quiz" id="quiz"></div>
+
+<div class="actions">
+    <button class="primary" id="submitButton" onclick="submitQuiz()"
+            data-en="Submit Investigation" data-ar="تسليم التحقيق">
+        Submit Investigation
+    </button>
+    <button onclick="resetQuiz()" data-en="Reset Answers" data-ar="إعادة الإجابات">
+        Reset Answers
+    </button>
+</div>
+
+<div class="result" id="result"></div>
+
+<div class="notice">
+    <strong data-en="Training Environment Notice"
+            data-ar="تنويه البيئة التعليمية">
+        Training Environment Notice
+    </strong>
+    <p data-en="This is a fictional digital forensics exercise. All organizations, accounts, hosts, IP addresses, domains, timestamps, and logs are simulated. The IP addresses use documentation ranges and the domain uses a reserved example namespace. No real system is being targeted. This exercise is intended for defensive security education only."
+       data-ar="هذا تمرين خيالي في التحقيق الجنائي الرقمي. جميع المؤسسات والحسابات والخوادم وعناوين IP والنطاقات والتوقيتات والسجلات محاكاة. تستخدم عناوين IP ونطاقات مخصصة للتوثيق والأمثلة. لا يستهدف التمرين أي نظام حقيقي، وهو مخصص للتعليم الدفاعي في الأمن السيبراني.">
+       This is a fictional digital forensics exercise. All organizations, accounts, hosts, IP addresses, domains, timestamps, and logs are simulated. The IP addresses use documentation ranges and the domain uses a reserved example namespace. No real system is being targeted. This exercise is intended for defensive security education only.
+    </p>
+</div>
+
+</main>
+
+<footer>
+    SOC FREE CHALLENGES | LEARN. INVESTIGATE. IMPROVE. | 2026
+</footer>
+
+<script>
+const evidence = [
+{
+id:"01",
+title:"SSH Authentication Records",
+ar:"سجلات مصادقة SSH",
+note:"Authentication events collected from the server's secure log.",
+arNote:"أحداث المصادقة التي جُمعت من سجل الأمان على الخادم.",
+content:`HOST: BR-LNX-07
+TIMEZONE: UTC
+
+02:11:08 sshd: Failed password for deploy
+from 198.51.100.44 port 51021
+02:11:13 sshd: Failed password for deploy
+from 198.51.100.44 port 51024
+02:11:19 sshd: Failed password for deploy
+from 198.51.100.44 port 51029
+02:14:32 sshd: Accepted publickey for deploy
+from 198.51.100.44 port 51102
+02:14:33 sshd: pam_unix: session opened
+for user deploy
+
+Account: deploy
+Authorized source history:
+203.0.113.0/24
+198.51.100.44: NOT IN APPROVED ADMIN SOURCES`
+},
+{
+id:"02",
+title:"Account and Group Changes",
+ar:"تغييرات الحسابات والمجموعات",
+note:"Account database snapshot compared with the approved baseline.",
+arNote:"مقارنة قاعدة الحسابات مع الإعدادات المعتمدة.",
+content:`HOST: BR-LNX-07
+
+APPROVED BASELINE:
+deploy:
+  UID: 1002
+  GID: 1002
+  Groups: deploy, application
+
+CURRENT SNAPSHOT:
+deploy:
+  UID: 1002
+  GID: 1002
+  Groups: deploy, application, ops-admin
+
+Group ops-admin:
+  GID: 1105
+  Members: deploy, sre-team
+
+CHANGE RECORD:
+No approved change request found.
+Group membership modification time:
+02:18:51 UTC
+
+Note:
+The deploy account was not expected to
+belong to ops-admin.`
+},
+{
+id:"03",
+title:"Sudo Audit Records",
+ar:"سجلات تدقيق sudo",
+note:"Selected privileged command records from the audit dataset.",
+arNote:"سجلات مختارة للأوامر المنفذة بصلاحيات مرتفعة.",
+content:`HOST: BR-LNX-07
+
+02:19:47 USER=deploy
+COMMAND=sudo -l
+RESULT=SUCCESS
+
+02:20:03 USER=deploy
+COMMAND=sudo /usr/bin/systemctl status
+RESULT=SUCCESS
+
+02:21:16 USER=deploy
+COMMAND=sudo /usr/bin/install
+TARGET=/etc/cron.d/system-maint
+RESULT=SUCCESS
+
+02:22:09 USER=deploy
+COMMAND=sudo /usr/bin/chown
+TARGET=/etc/cron.d/system-maint
+RESULT=SUCCESS
+
+SUDO POLICY BASELINE:
+deploy may restart application services.
+deploy is NOT approved for arbitrary
+system configuration changes.
+
+Audit source: Linux audit subsystem`
+},
+{
+id:"04",
+title:"Scheduled Task Artifact",
+ar:"أثر المهمة المجدولة",
+note:"File metadata and contents recovered during forensic collection.",
+arNote:"بيانات الملف ومحتواه التي استُعيدت أثناء جمع الأدلة.",
+content:`FILE: /etc/cron.d/system-maint
+OWNER: root
+PERMISSIONS: 0644
+CREATED: 02:21:16 UTC
+MODIFIED: 02:22:09 UTC
+
+CONTENT:
+# maintenance entry
+*/15 * * * * root
+/usr/local/bin/sys-health-check
+
+FILE HASH:
+SHA256: 7c91...SIMULATED...a20d
+
+BASELINE COMPARISON:
+File absent from approved server baseline.
+
+PACKAGE OWNER:
+No installed package claims this file.
+
+Note:
+The referenced executable was not present
+in the approved software inventory.`
+},
+{
+id:"05",
+title:"Process Execution History",
+ar:"سجل تنفيذ العمليات",
+note:"Selected process telemetry collected from the Linux endpoint.",
+arNote:"بيانات مختارة عن العمليات التي رُصدت على خادم Linux.",
+content:`HOST: BR-LNX-07
+
+02:14:40 PID=4120 USER=deploy
+PROCESS=sshd: deploy [priv]
+
+02:19:47 PID=4188 USER=deploy
+PROCESS=sudo
+
+02:20:04 PID=4192 USER=root
+PROCESS=systemctl
+
+02:21:17 PID=4201 USER=root
+PROCESS=install
+
+02:22:10 PID=4207 USER=root
+PROCESS=chown
+
+02:26:15 PID=4310 USER=root
+PROCESS=cron
+EVENT=system-maint task loaded
+
+02:34:51 PID=4481 USER=root
+PROCESS=sys-health-check
+EXECUTABLE STATUS=NOT RECOVERED
+
+Telemetry note:
+Process lineage for PID 4481 is incomplete.`
+},
+{
+id:"06",
+title:"Network Connection Records",
+ar:"سجلات الاتصالات الشبكية",
+note:"Network flow metadata captured at the server boundary.",
+arNote:"بيانات تدفق الشبكة الملتقطة عند حدود الخادم.",
+content:`HOST: BR-LNX-07
+INTERNAL IP: 10.40.7.19
+
+TIME       SOURCE       DESTINATION     PORT
+02:34:51   10.40.7.19   192.0.2.155     443
+02:35:02   10.40.7.19   192.0.2.155     443
+02:36:14   10.40.7.19   192.0.2.155     443
+02:38:09   10.40.7.19   192.0.2.155     443
+
+TOTAL OUTBOUND: 42.6 MB
+TOTAL INBOUND: 0.9 MB
+
+DESTINATION:
+192.0.2.155
+Not listed in approved vendor inventory.
+
+Firewall action: ALLOW
+Application payload: NOT AVAILABLE`
+},
+{
+id:"07",
+title:"DNS and Resolver Logs",
+ar:"سجلات DNS",
+note:"DNS queries originating from the affected Linux server.",
+arNote:"استعلامات DNS الصادرة من خادم Linux المتأثر.",
+content:`HOST: BR-LNX-07
+RESOLVER: 10.40.0.10
+
+02:31:08  updates.example
+02:32:41  packages.example
+02:33:52  archive-sync.example
+02:34:08  archive-sync.example
+02:34:47  archive-sync.example
+02:35:11  archive-sync.example
+02:39:20  updates.example
+
+DOMAIN:
+archive-sync.example
+
+APPROVED DOMAIN STATUS:
+Not present in approved infrastructure
+service inventory.
+
+DNS response:
+192.0.2.155`
+},
+{
+id:"08",
+title:"System Integrity Comparison",
+ar:"مقارنة سلامة النظام",
+note:"File integrity monitoring results compared against the known baseline.",
+arNote:"نتائج مراقبة سلامة الملفات مقارنة بالنسخة الأساسية المعروفة.",
+content:`HOST: BR-LNX-07
+
+CHANGED:
+ /etc/cron.d/system-maint
+ /etc/group
+
+NEW OR UNEXPECTED:
+ /usr/local/bin/sys-health-check
+   Baseline: ABSENT
+   Current: NOT RECOVERED
+
+UNCHANGED:
+ /etc/ssh/sshd_config
+ /etc/passwd
+ /etc/sudoers
+
+INTEGRITY SUMMARY:
+2 configuration changes identified.
+1 unapproved executable reference.
+No complete filesystem image available.
+
+Collection limitation:
+Some volatile process data was lost
+before the host was isolated.`
+},
+{
+id:"09",
+title:"Employee and Change Context",
+ar:"سياق الموظف والتغييرات المعتمدة",
+note:"Administrative records and employee statement.",
+arNote:"السجلات الإدارية وتصريح الموظف.",
+content:`ACCOUNT OWNER: deploy
+SERVICE OWNER: Platform Engineering
+
+APPROVED MAINTENANCE WINDOW:
+01:00 - 01:30 UTC
+
+CHANGE REQUESTS:
+No approved changes for:
+- ops-admin group membership
+- system-maint cron entry
+- external destination 192.0.2.155
+
+ON-CALL ENGINEER STATEMENT:
+"I did not initiate the SSH session at
+02:14 UTC. I did not add deploy to
+ops-admin or install a scheduled task."
+
+ACCESS REVIEW:
+No documented approval for the source
+198.51.100.44.
+
+Note:
+The employee statement is not independent
+technical proof by itself.`
+},
+{
+id:"10",
+title:"Incident Response Report",
+ar:"تقرير الاستجابة للحادثة",
+note:"Actions taken by the incident response team and current investigation limits.",
+arNote:"الإجراءات التي نفذها فريق الاستجابة وحدود التحقيق الحالية.",
+content:`CASE: IR-2026-003
+HOST: BR-LNX-07
+SEVERITY: CRITICAL
+STATUS: CONTAINED - INVESTIGATION OPEN
+
+03:05:00 - Server isolated from network.
+03:08:12 - SSH access restricted.
+03:14:45 - deploy credentials revoked.
+03:22:30 - Disk evidence image initiated.
+03:45:00 - Volatile evidence collection completed.
+
+CONFIRMED:
+- Unapproved SSH session.
+- Unauthorized group membership change.
+- Privileged modification of cron configuration.
+- Unexpected scheduled task.
+- Outbound connection to unapproved destination.
+
+NOT YET CONFIRMED:
+- Exact initial credential acquisition method.
+- Identity of the person operating the session.
+- Contents of outbound traffic.
+- Whether sensitive data was accessed or copied.
+
+NEXT STEPS:
+Review credential exposure.
+Recover executable if possible.
+Analyze disk image and application data.
+Determine data access and exfiltration scope.`
+}
+];
+
+const questions = [
+{
+en:"Which event provides the strongest initial indication of unauthorized access?",
+ar:"أي حدث يقدم أقوى مؤشر أولي على الوصول غير المصرح به؟",
+options:[
+["A single failed SSH login","محاولة SSH فاشلة واحدة"],
+["Repeated failures followed by successful SSH authentication from an unapproved source","محاولات فاشلة متكررة يتبعها دخول SSH ناجح من مصدر غير معتمد"],
+["The server being online","بقاء الخادم متصلًا"],
+["A scheduled maintenance window","وجود نافذة صيانة مجدولة"]
+],
+answer:1,
+why:"The authentication sequence and unfamiliar source provide a strong initial indicator. The session still needs correlation with other records."
+},
+{
+en:"What does the group membership change establish?",
+ar:"ماذا يثبت تغيير عضوية المجموعة؟",
+options:[
+["The account was deleted","أن الحساب حُذف"],
+["The deploy account gained membership in an unapproved administrative group","أن حساب deploy أضيف إلى مجموعة إدارية غير معتمدة"],
+["The attacker definitely stole all passwords","أن المهاجم سرق جميع كلمات المرور بالتأكيد"],
+["The server was reinstalled","أن الخادم أُعيد تثبيته"]
+],
+answer:1,
+why:"The current account snapshot differs from the approved baseline and shows deploy added to ops-admin without an approved change."
+},
+{
+en:"Why is the sudo activity significant?",
+ar:"لماذا يعد نشاط sudo مهمًا؟",
+options:[
+["It proves every command was malicious","لأنه يثبت أن كل الأوامر خبيثة"],
+["It shows privileged changes outside the account's approved operational scope","لأنه يظهر تغييرات بصلاحيات مرتفعة خارج نطاق عمل الحساب المعتمد"],
+["It proves the kernel was replaced","لأنه يثبت استبدال النواة"],
+["It indicates only normal application restarts","لأنه يشير فقط إلى إعادة تشغيل التطبيق"]
+],
+answer:1,
+why:"The recorded commands modified a system cron configuration, beyond the approved service-restart scope."
+},
+{
+en:"Which artifact is the clearest persistence indicator in this case?",
+ar:"ما الأثر الأكثر وضوحًا على آلية الاستمرارية في هذه القضية؟",
+options:[
+["A failed SSH attempt","محاولة SSH فاشلة"],
+["The unexpected cron entry running as root","إدخال cron غير المتوقع الذي يعمل بصلاحيات root"],
+["A DNS request to updates.example","استعلام DNS إلى updates.example"],
+["A normal system log rotation","تدوير سجلات النظام المعتاد"]
+],
+answer:1,
+why:"The unapproved scheduled task can execute repeatedly with root privileges, providing a potential persistence mechanism."
+},
+{
+en:"What is the significance of the cron file being owned by root?",
+ar:"ما أهمية كون ملف cron مملوكًا للمستخدم root؟",
+options:[
+["It proves the file is legitimate","يثبت أن الملف شرعي"],
+["It shows the task is configured under a privileged system context","يوضح أن المهمة مضبوطة ضمن سياق نظام ذي صلاحيات مرتفعة"],
+["It proves the attacker is root in every session","يثبت أن المهاجم يستخدم root في كل جلسة"],
+["It proves the file came from a package","يثبت أن الملف جاء من حزمة برمجية"]
+],
+answer:1,
+why:"The root ownership and scheduled command indicate privileged execution context. Ownership alone does not establish legitimacy or identify the operator."
+},
+{
+en:"Which statement about the missing executable is most accurate?",
+ar:"ما العبارة الأدق بشأن الملف التنفيذي المفقود؟",
+options:[
+["Its contents are fully known","محتوياته معروفة بالكامل"],
+["Its absence from the baseline and reference in cron are suspicious, but its behavior is unconfirmed","غيابه عن النسخة الأساسية والإشارة إليه في cron أمر مشبوه، لكن سلوكه غير مؤكد"],
+["It was definitely a ransomware binary","هو بالتأكيد ملف برمجية فدية"],
+["It cannot be related to the incident","لا يمكن أن تكون له علاقة بالحادثة"]
+],
+answer:1,
+why:"The executable is referenced by an unexpected task and absent from the baseline, but it was not recovered for direct analysis."
+},
+{
+en:"What can the network flow records prove?",
+ar:"ماذا يمكن أن تثبت سجلات تدفق الشبكة؟",
+options:[
+["The exact files transferred","الملفات المنقولة بالضبط"],
+["An outbound transfer volume to an unapproved destination","حجم نقل صادر إلى وجهة غير معتمدة"],
+["The identity of the remote operator","هوية الشخص الذي يتحكم عن بعد"],
+["The exact contents of encrypted traffic","المحتوى الدقيق لحركة المرور المشفرة"]
+],
+answer:1,
+why:"Flow metadata establishes destination, direction, ports, and volume, but not the application payload or exact data contents."
+},
+{
+en:"Why should the DNS records be correlated with network flows?",
+ar:"لماذا يجب ربط سجلات DNS بتدفقات الشبكة؟",
+options:[
+["To prove every DNS query is malicious","لإثبات أن كل استعلام DNS خبيث"],
+["To associate a suspicious domain resolution with the observed destination IP","لربط حل نطاق مشبوه بعنوان IP الذي ظهر في الاتصالات"],
+["To replace SSH analysis","لاستبدال تحليل SSH"],
+["To identify the physical location of the operator","لتحديد الموقع الجغرافي الفعلي للمشغل"]
+],
+answer:1,
+why:"The DNS response maps archive-sync.example to 192.0.2.155, which also appears in outbound network records."
+},
+{
+en:"Which finding best supports that the activity was not approved maintenance?",
+ar:"أي نتيجة تدعم أكثر أن النشاط لم يكن صيانة معتمدة؟",
+options:[
+["The activity occurred on a Linux server","وقوع النشاط على خادم Linux"],
+["The activity occurred outside the approved window and no matching change request exists","وقوع النشاط خارج نافذة الصيانة المعتمدة وعدم وجود طلب تغيير مطابق"],
+["The server has a hostname","وجود اسم للخادم"],
+["The account belongs to Platform Engineering","انتماء الحساب إلى فريق هندسة المنصة"]
+],
+answer:1,
+why:"The activity falls outside the approved maintenance window, and no authorized change covers the group or cron modifications."
+},
+{
+en:"What is the most defensible interpretation of the process telemetry?",
+ar:"ما التفسير الأكثر دقة لبيانات العمليات؟",
+options:[
+["It proves the full attacker's command history","تثبت كامل سجل أوامر المهاجم"],
+["It correlates privileged file modification, cron loading, and later execution under root","تربط تعديل ملف بصلاحيات مرتفعة وتحميل cron ثم تنفيذ العملية بصلاحيات root"],
+["It proves the missing binary was harmless","تثبت أن الملف التنفيذي المفقود غير ضار"],
+["It identifies the human operator","تحدد هوية الشخص المشغل"]
+],
+answer:1,
+why:"The records support a sequence of privileged changes and later scheduled execution, but process lineage is incomplete."
+},
+{
+en:"Which statement correctly distinguishes confirmed findings from hypotheses?",
+ar:"أي عبارة تميز بشكل صحيح بين النتائج المؤكدة والفرضيات؟",
+options:[
+["Data theft is confirmed because outbound traffic exists","سرقة البيانات مؤكدة بسبب وجود اتصال صادر"],
+["Unauthorized configuration changes are supported by records, while exact data theft remains unconfirmed","تدعم السجلات وجود تغييرات غير مصرح بها، بينما سرقة البيانات بالتحديد لم تتأكد"],
+["The attacker identity is confirmed by the source IP","هوية المهاجم مؤكدة من عنوان IP"],
+["The missing executable proves ransomware deployment","الملف المفقود يثبت نشر برمجية فدية"]
+],
+answer:1,
+why:"The evidence directly records unauthorized changes and outbound traffic, but does not establish payload contents or the identity of the operator."
+},
+{
+en:"Why is the employee statement insufficient on its own?",
+ar:"لماذا لا يكفي تصريح الموظف وحده؟",
+options:[
+["Statements can never be used in investigations","لا يمكن استخدام التصريحات في التحقيقات مطلقًا"],
+["It must be corroborated with independent technical and administrative evidence","يجب دعمه بأدلة تقنية وإدارية مستقلة"],
+["It automatically proves innocence","يثبت البراءة تلقائيًا"],
+["It replaces system logs","يستبدل سجلات النظام"]
+],
+answer:1,
+why:"A statement provides useful context but must be checked against authentication records, system logs, approved changes, and other independent evidence."
+},
+{
+en:"Which containment action is most appropriate after identifying this activity?",
+ar:"ما إجراء الاحتواء الأنسب بعد اكتشاف هذا النشاط؟",
+options:[
+["Delete all suspicious files before collecting evidence","حذف كل الملفات المشبوهة قبل جمع الأدلة"],
+["Isolate the server, revoke affected credentials, and preserve forensic evidence","عزل الخادم وإلغاء بيانات الاعتماد المتأثرة وحفظ الأدلة الجنائية"],
+["Keep the server online without restrictions","إبقاء الخادم متصلًا دون قيود"],
+["Clear the audit logs","مسح سجلات التدقيق"]
+],
+answer:1,
+why:"Isolation limits further activity, credential revocation reduces unauthorized access, and evidence preservation supports a reliable investigation."
+},
+{
+en:"What additional evidence would be most valuable to determine whether sensitive data was accessed?",
+ar:"ما الدليل الإضافي الأكثر فائدة لتحديد ما إذا تم الوصول إلى بيانات حساسة؟",
+options:[
+["A screenshot of the server hostname","لقطة لاسم الخادم"],
+["Application access logs, file access audit records, and forensic disk analysis","سجلات وصول التطبيق وتدقيق الوصول للملفات والتحليل الجنائي للقرص"],
+["A list of installed fonts","قائمة الخطوط المثبتة"],
+["The server's wallpaper","خلفية الخادم"]
+],
+answer:1,
+why:"Application and file-access records combined with forensic analysis can help establish which data was accessed and whether it was staged or copied."
+},
+{
+en:"What is the strongest overall incident assessment?",
+ar:"ما أقوى تقييم شامل للحادثة؟",
+options:[
+["A routine software update","تحديث برمجي اعتيادي"],
+["Suspected unauthorized SSH access followed by privilege abuse, persistence, and suspicious outbound communication","اشتباه في وصول SSH غير مصرح به تبعه إساءة استخدام للصلاحيات واستمرارية واتصال صادر مشبوه"],
+["Confirmed destruction of the entire server","تدمير مؤكد للخادم بالكامل"],
+["A harmless DNS configuration issue","مشكلة DNS غير ضارة"]
+],
+answer:1,
+why:"The correlated evidence supports unauthorized access, privilege abuse, a suspicious scheduled task, and outbound communication. The initial credential theft method, operator identity, and data impact remain unresolved."
+}
+];
+
+let language="en";
+let selectedEvidence=0;
+let reviewed=new Set();
+let submitted=false;
+let answers=[];
+
+function toggleLanguage(){
+    language=language==="en"?"ar":"en";
+    document.documentElement.lang=language;
+    document.documentElement.dir=language==="ar"?"rtl":"ltr";
+    document.getElementById("languageButton").textContent=
+        language==="en"?"العربية":"English";
+
+    document.querySelectorAll("[data-en]").forEach(el=>{
+        el.innerHTML=el.getAttribute("data-"+language);
+    });
+
+    renderEvidence();
+    renderViewer();
+    renderQuiz();
+    if(submitted) showResults(false);
+}
+
+function renderEvidence(){
+    const grid=document.getElementById("evidenceGrid");
+    grid.innerHTML="";
+    evidence.forEach((item,index)=>{
+        const button=document.createElement("button");
+        button.className="evidence"+(selectedEvidence===index?" active":"");
+        button.innerHTML=`
+            <span class="number">EVIDENCE ${item.id}</span>
+            <strong>${language==="en"?item.title:item.ar}</strong>
+            <small>${reviewed.has(index)?
+            (language==="en"?"Reviewed":"تمت المراجعة"):
+            (language==="en"?"Click to inspect":"اضغط للفحص")}</small>`;
+        button.onclick=()=>{
+            selectedEvidence=index;
+            reviewed.add(index);
+            renderEvidence();
+            renderViewer();
+            updateProgress();
+        };
+        grid.appendChild(button);
+    });
+}
+
+function renderViewer(){
+    const item=evidence[selectedEvidence];
+    document.getElementById("evidenceTitle").textContent=
+        language==="en"?item.title:item.ar;
+    document.getElementById("evidenceContent").textContent=item.content;
+    document.getElementById("evidenceNote").textContent=
+        language==="en"?item.note:item.arNote;
+}
+
+function updateProgress(){
+    document.getElementById("progress").style.width=
+        (reviewed.size/evidence.length*100)+"%";
+}
+
+function renderQuiz(){
+    const root=document.getElementById("quiz");
+    root.innerHTML="";
+
+    questions.forEach((q,i)=>{
+        const wrapper=document.createElement("div");
+        wrapper.className="question";
+
+        const heading=document.createElement("h3");
+        heading.innerHTML=
+            `<span class="qnum">QUESTION ${String(i+1).padStart(2,"0")}</span><br>`+
+            (language==="en"?q.en:q.ar);
+        wrapper.appendChild(heading);
+
+        q.options.forEach((option,j)=>{
+            const label=document.createElement("label");
+            label.className="option";
+
+            const input=document.createElement("input");
+            input.type="radio";
+            input.name="q"+i;
+            input.value=j;
+            input.disabled=submitted;
+            if(submitted) input.checked=answers[i]===j;
+
+            const span=document.createElement("span");
+            span.textContent=option[language==="en"?0:1];
+
+            label.appendChild(input);
+            label.appendChild(span);
+            wrapper.appendChild(label);
+        });
+
+        root.appendChild(wrapper);
+    });
+}
+
+function submitQuiz(){
+    if(submitted)return;
+
+    const newAnswers=[];
+    for(let i=0;i<questions.length;i++){
+        const selected=document.querySelector(`input[name="q${i}"]:checked`);
+        if(!selected){
+            alert(language==="en"?
+                "Please answer all 15 questions before submitting.":
+                "يرجى الإجابة عن جميع الأسئلة الخمسة عشر قبل التسليم.");
+            return;
+        }
+        newAnswers.push(Number(selected.value));
+    }
+
+    answers=newAnswers;
+    submitted=true;
+    renderQuiz();
+    showResults(true);
+}
+
+function showResults(scroll=true){
+    const score=answers.reduce((total,answer,i)=>
+        total+(answer===questions[i].answer?1:0),0);
+
+    const percentage=Math.round(score/questions.length*100);
+    const root=document.getElementById("result");
+    root.style.display="block";
+
+    let html=`
+        <h2>${language==="en"?"Investigation Submitted":"تم تسليم التحقيق"}</h2>
+        <div class="score">${score} / 15</div>
+        <p>${percentage}% ${language==="en"?"Overall Score":"النتيجة النهائية"}</p>
+        <p>${language==="en"?
+        "Review each explanation to understand the evidence and investigative reasoning.":
+        "راجع تفسير كل سؤال لفهم الأدلة وطريقة الاستدلال."}</p>
+        <div class="explanation">
+        <strong>${language==="en"?"Final case assessment":"التقييم النهائي للقضية"}:</strong><br>
+        ${language==="en"?
+        "The evidence supports unauthorized SSH access, privilege abuse, an unexpected scheduled task, and suspicious outbound communication. The exact credential acquisition method, human operator identity, and transferred data contents remain unconfirmed.":
+        "تدعم الأدلة وجود وصول SSH غير مصرح به وإساءة استخدام للصلاحيات ومهمة مجدولة غير متوقعة واتصالات صادرة مشبوهة. لا تزال طريقة الحصول على بيانات الاعتماد وهوية المشغل ومحتويات البيانات المنقولة غير مؤكدة."}
+        </div>`;
+
+    questions.forEach((q,i)=>{
+        const correct=answers[i]===q.answer;
+        html+=`
+        <div class="explanation">
+            <strong>
+            ${language==="en"?"Question":"السؤال"} ${i+1} —
+            ${correct?
+            (language==="en"?"Correct":"صحيح"):
+            (language==="en"?"Incorrect":"غير صحيح")}
+            </strong><br>
+            ${language==="en"?"Correct answer: ":"الإجابة الصحيحة: "}
+            ${q.options[q.answer][language==="en"?0:1]}<br>
+            ${language==="en"?q.why:arabicExplanations[i]}
+        </div>`;
+    });
+
+    root.innerHTML=html;
+    document.getElementById("submitButton").disabled=true;
+
+    if(scroll)root.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+const arabicExplanations=[
+"تسلسل المصادقة ومصدر الاتصال غير المألوف يمثلان مؤشرًا أوليًا قويًا، لكن يجب ربطه ببقية السجلات.",
+"تظهر مقارنة الحسابات أن deploy أضيف إلى مجموعة ops-admin دون تغيير معتمد.",
+"تُظهر السجلات أوامر بصلاحيات مرتفعة عدلت إعداد cron خارج نطاق الصلاحيات التشغيلية المعتمدة.",
+"يمكن للمهمة المجدولة غير المعتمدة تنفيذ أوامر بصورة متكررة بصلاحيات root، ما يجعلها آلية استمرارية محتملة.",
+"تشير ملكية root وسياق التنفيذ إلى صلاحيات نظام مرتفعة، لكنها لا تثبت هوية المشغل أو شرعية الملف.",
+"الملف المشار إليه في المهمة غير موجود في النسخة الأساسية ولم يتم استعادته، لذلك لا يمكن الجزم بسلوكه.",
+"تثبت بيانات التدفق الوجهة والاتجاه والحجم، لكنها لا تكشف محتوى الحمولة أو الملفات المنقولة.",
+"تربط سجلات DNS النطاق archive-sync.example بالعنوان 192.0.2.155 الذي ظهر أيضًا في الاتصالات الصادرة.",
+"النشاط وقع خارج نافذة الصيانة المعتمدة ولا يوجد طلب تغيير يجيز تعديلات المجموعة أو cron.",
+"تدعم السجلات تسلسل تغييرات مرتفعة الصلاحيات ثم تحميل cron ثم تنفيذ عملية لاحقة، لكن شجرة العمليات غير مكتملة.",
+"تثبت السجلات تغييرات غير مصرح بها واتصالات صادرة، لكنها لا تثبت محتوى البيانات المنقولة أو هوية المشغل.",
+"التصريح يقدم سياقًا مفيدًا، لكنه يحتاج إلى مقارنته بسجلات المصادقة والنظام والتغييرات المعتمدة.",
+"يقلل العزل وإلغاء بيانات الاعتماد من استمرار الوصول، بينما يحافظ جمع الأدلة على إمكانية التحقيق.",
+"تساعد سجلات التطبيق والوصول للملفات والتحليل الجنائي للقرص على تحديد البيانات التي تم الوصول إليها أو نسخها.",
+"تدعم الأدلة مجتمعة الوصول غير المصرح به وإساءة استخدام الصلاحيات ومهمة مجدولة واتصالًا صادرًا مشبوهًا، لكن بعض التفاصيل لا تزال غير محسومة."
+];
+
+function resetQuiz(){
+    if(submitted){
+        if(!confirm(language==="en"?
+        "Reset the investigation and clear your result?":
+        "هل تريد إعادة التحقيق ومسح النتيجة؟"))return;
+    }
+
+    submitted=false;
+    answers=[];
+    document.getElementById("result").style.display="none";
+    document.getElementById("submitButton").disabled=false;
+    renderQuiz();
+}
+
+renderEvidence();
+renderViewer();
+renderQuiz();
+</script>
+
+</body>
+</html>
