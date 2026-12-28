@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOC CASE 002 | The Silent Intrusion</title>
+<style>
+:root {
+    --bg:#080d12;
+    --panel:#111a22;
+    --panel2:#16232c;
+    --green:#19d18b;
+    --muted:#9aabb5;
+    --border:#263943;
+    --white:#f1f5f7;
+    --red:#ff6262;
+    --yellow:#f2c35b;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--white);
+    font-family:Arial,sans-serif;
+    line-height:1.6;
+}
+button,select {font:inherit}
+header {
+    padding:18px 6%;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+}
+.logo {font-weight:bold;letter-spacing:1px}
+.logo span {color:var(--green)}
+button {
+    cursor:pointer;
+    border:1px solid var(--green);
+    background:transparent;
+    color:var(--green);
+    border-radius:6px;
+    padding:9px 14px;
+}
+button:hover {background:var(--green);color:#06120d}
+button.primary {
+    background:var(--green);
+    color:#06120d;
+    font-weight:bold;
+}
+button.primary:hover {background:#45e9ad}
+button:disabled {opacity:.4;cursor:not-allowed}
+.container {max-width:1100px;margin:auto;padding:25px 20px 60px}
+.hero {
+    padding:28px;
+    background:linear-gradient(135deg,#10231d,#111a22 60%);
+    border:1px solid #23523f;
+    border-radius:12px;
+    margin-bottom:25px;
+}
+.tag {
+    color:var(--green);
+    font-size:12px;
+    letter-spacing:2px;
+}
+.hero h1 {font-size:clamp(27px,5vw,40px);margin:10px 0}
+.hero p {color:var(--muted);max-width:760px}
+.meta {display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.meta span {
+    border:1px solid var(--border);
+    background:#0b141a;
+    border-radius:5px;
+    padding:5px 10px;
+    color:#cbd6dc;
+    font-size:12px;
+}
+.progress-wrap {
+    height:7px;background:#1e3038;border-radius:10px;overflow:hidden;
+    margin:15px 0 25px;
+}
+#progress {
+    width:0%;height:100%;background:var(--green);transition:.3s;
+}
+.section-title {margin:30px 0 15px}
+.section-title h2 {font-size:22px;margin:0}
+.section-title p {color:var(--muted);font-size:13px}
+.evidence-grid {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+}
+.evidence {
+    background:var(--panel);
+    border:1px solid var(--border);
+    padding:16px;
+    border-radius:8px;
+    cursor:pointer;
+    text-align:left;
+    color:var(--white);
+    width:100%;
+}
+.evidence:hover,.evidence.active {border-color:var(--green);background:var(--panel2)}
+.evidence strong {display:block;font-size:14px;margin-bottom:5px}
+.evidence small {color:var(--muted)}
+.evidence .number {color:var(--green);font-size:11px;letter-spacing:1px}
+.viewer {
+    margin-top:18px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:9px;
+    overflow:hidden;
+}
+.viewer-head {
+    padding:14px 18px;
+    background:#15232b;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+}
+.viewer-head h3 {margin:0;font-size:15px}
+.viewer-body {padding:18px;overflow-x:auto}
+pre {
+    color:#c9e7d9;
+    background:#080f13;
+    padding:17px;
+    border-radius:6px;
+    overflow-x:auto;
+    font:12px/1.8 Consolas,monospace;
+    white-space:pre;
+}
+.evidence-note {color:var(--muted);font-size:13px;margin-top:12px}
+.timeline {
+    border-left:2px solid #24523f;
+    margin:20px 0 10px 8px;
+    padding-left:22px;
+}
+.event {position:relative;margin-bottom:20px}
+.event:before {
+    content:"";position:absolute;left:-29px;top:7px;
+    width:10px;height:10px;background:var(--green);border-radius:50%;
+}
+.event time {color:var(--green);font:12px Consolas,monospace}
+.event p {margin:3px 0;color:#cbd6dc;font-size:14px}
+.quiz {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:22px;
+    margin-top:15px;
+}
+.question {
+    padding:20px 0;
+    border-bottom:1px solid var(--border);
+}
+.question:last-child {border:0}
+.question h3 {font-size:15px;margin:0 0 13px}
+.qnum {color:var(--green);font-size:11px;letter-spacing:1px}
+.option {
+    display:flex;align-items:flex-start;gap:10px;
+    background:#0b141a;border:1px solid var(--border);
+    border-radius:6px;padding:11px;margin:8px 0;
+    cursor:pointer;font-size:14px;
+}
+.option:hover {border-color:#27835f}
+.option input {accent-color:var(--green);margin-top:4px}
+.actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.result {
+    display:none;margin-top:22px;padding:22px;
+    background:#10221b;border:1px solid #246b4b;border-radius:9px;
+}
+.result h2 {color:var(--green)}
+.score {font-size:38px;font-weight:bold;margin:8px 0}
+.explanation {
+    border-top:1px solid #28513e;padding:13px 0;
+    font-size:13px;color:#d1ded7;
+}
+.explanation strong {color:var(--green)}
+.notice {
+    padding:17px;margin-top:30px;
+    border:1px solid #66552c;background:#211d12;
+    border-radius:8px;color:#d9c99c;font-size:13px;
+}
+footer {
+    text-align:center;border-top:1px solid var(--border);
+    color:#71828c;padding:22px;font-size:12px;
+}
+[dir="rtl"] {font-family:Tahoma,Arial,sans-serif}
+[dir="rtl"] .timeline {border-left:0;border-right:2px solid #24523f;margin-left:0;margin-right:8px;padding-left:0;padding-right:22px}
+[dir="rtl"] .event:before {left:auto;right:-29px}
+[dir="rtl"] .evidence {text-align:right}
+[dir="rtl"] .option {text-align:right}
+@media(max-width:700px) {
+    .evidence-grid {grid-template-columns:1fr}
+    header {padding:15px 4%}
+    .container {padding:18px 13px 45px}
+    .hero {padding:20px}
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">SOC <span>FREE CHALLENGES</span></div>
+    <button onclick="toggleLanguage()" id="languageButton">العربية</button>
+</header>
+
+<main class="container">
+
+<section class="hero">
+    <div class="tag" data-en="INCIDENT RESPONSE / NETWORK INVESTIGATION"
+         data-ar="الاستجابة للحوادث / التحقيق الشبكي">
+        INCIDENT RESPONSE / NETWORK INVESTIGATION
+    </div>
+    <h1 data-en="THE SILENT INTRUSION"
+        data-ar="التسلل الصامت">THE SILENT INTRUSION</h1>
+    <p data-en="An employee account generated unusual authentication and network activity. No obvious malware alert was raised. Your task is to examine the evidence, connect the events, and determine what happened."
+       data-ar="أصدر حساب أحد الموظفين نشاطًا غير معتاد في تسجيل الدخول والشبكة. لم يظهر تنبيه واضح عن برمجية خبيثة. مهمتك فحص الأدلة وربط الأحداث وتحديد ما حدث.">
+       An employee account generated unusual authentication and network activity. No obvious malware alert was raised. Your task is to examine the evidence, connect the events, and determine what happened.
+    </p>
+    <div class="meta">
+        <span>CASE-002</span>
+        <span data-en="DIFFICULTY: MEDIUM" data-ar="الصعوبة: متوسط">DIFFICULTY: MEDIUM</span>
+        <span data-en="8 EVIDENCE ITEMS" data-ar="8 أدلة">8 EVIDENCE ITEMS</span>
+        <span data-en="12 QUESTIONS" data-ar="12 سؤالًا">12 QUESTIONS</span>
+    </div>
+</section>
+
+<div class="section-title">
+    <h2 data-en="Investigation Workspace" data-ar="مساحة التحقيق">Investigation Workspace</h2>
+    <p data-en="Review each evidence item before answering the questions."
+       data-ar="راجع كل دليل قبل الإجابة عن الأسئلة.">
+       Review each evidence item before answering the questions.
+    </p>
+</div>
+
+<div class="progress-wrap"><div id="progress"></div></div>
+
+<div class="evidence-grid" id="evidenceGrid"></div>
+
+<div class="viewer">
+    <div class="viewer-head">
+        <h3 id="evidenceTitle">Select an evidence item</h3>
+        <span class="tag">EVIDENCE VIEWER</span>
+    </div>
+    <div class="viewer-body">
+        <pre id="evidenceContent">Choose an evidence item above to inspect its contents.</pre>
+        <div class="evidence-note" id="evidenceNote"></div>
+    </div>
+</div>
+
+<div class="section-title">
+    <h2 data-en="Incident Timeline" data-ar="التسلسل الزمني للحادثة">Incident Timeline</h2>
+    <p data-en="The following timestamps are extracted from the fictional case dataset."
+       data-ar="التوقيتات التالية مستخرجة من مجموعة بيانات القضية الخيالية.">
+       The following timestamps are extracted from the fictional case dataset.
+    </p>
+</div>
+
+<div class="timeline">
+    <div class="event">
+        <time>08:42:11 UTC</time>
+        <p data-en="Multiple failed authentication attempts for the employee account."
+           data-ar="عدة محاولات تسجيل دخول فاشلة لحساب الموظف.">
+           Multiple failed authentication attempts for the employee account.
+        </p>
+    </div>
+    <div class="event">
+        <time>08:47:26 UTC</time>
+        <p data-en="A successful VPN session is recorded from an unfamiliar source."
+           data-ar="تسجيل جلسة VPN ناجحة من مصدر غير معتاد.">
+           A successful VPN session is recorded from an unfamiliar source.
+        </p>
+    </div>
+    <div class="event">
+        <time>08:53:09 UTC</time>
+        <p data-en="The endpoint begins making unusual DNS requests."
+           data-ar="بدأ الجهاز بإرسال استعلامات DNS غير معتادة.">
+           The endpoint begins making unusual DNS requests.
+        </p>
+    </div>
+    <div class="event">
+        <time>09:02:44 UTC</time>
+        <p data-en="Outbound connections to an unfamiliar external host are recorded."
+           data-ar="تسجيل اتصالات صادرة إلى خادم خارجي غير مألوف.">
+           Outbound connections to an unfamiliar external host are recorded.
+        </p>
+    </div>
+    <div class="event">
+        <time>09:18:30 UTC</time>
+        <p data-en="The SOC analyst disables the account and begins incident investigation."
+           data-ar="قام محلل SOC بتعطيل الحساب وبدأ التحقيق في الحادثة.">
+           The SOC analyst disables the account and begins incident investigation.
+        </p>
+    </div>
+</div>
+
+<div class="section-title">
+    <h2 data-en="Knowledge Assessment" data-ar="اختبار المعرفة">Knowledge Assessment</h2>
+    <p data-en="Answer all 12 questions. Your results and explanations will appear after submission."
+       data-ar="أجب عن الأسئلة الاثني عشر. ستظهر النتيجة والتفسيرات بعد التسليم.">
+       Answer all 12 questions. Your results and explanations will appear after submission.
+    </p>
+</div>
+
+<div class="quiz" id="quiz"></div>
+
+<div class="actions">
+    <button class="primary" id="submitButton" onclick="submitQuiz()"
+            data-en="Submit Investigation" data-ar="تسليم التحقيق">
+        Submit Investigation
+    </button>
+    <button onclick="resetQuiz()" data-en="Reset Answers" data-ar="إعادة الإجابات">
+        Reset Answers
+    </button>
+</div>
+
+<div class="result" id="result"></div>
+
+<div class="notice">
+    <strong data-en="Training Environment Notice"
+            data-ar="تنويه البيئة التعليمية">Training Environment Notice</strong>
+    <p data-en="This is a fictional cybersecurity training exercise. All organizations, people, addresses, domains, events, and logs are simulated. IP addresses use documentation ranges, and domains use reserved example namespaces. This exercise does not describe a real incident or target any real system."
+       data-ar="هذا تمرين تدريبي خيالي في الأمن السيبراني. جميع المؤسسات والأشخاص والعناوين والنطاقات والأحداث والسجلات محاكاة. تستخدم عناوين IP ونطاقات مخصصة للأمثلة والتوثيق. لا يصف هذا التمرين حادثة حقيقية ولا يستهدف أي نظام فعلي.">
+       This is a fictional cybersecurity training exercise. All organizations, people, addresses, domains, events, and logs are simulated. IP addresses use documentation ranges, and domains use reserved example namespaces. This exercise does not describe a real incident or target any real system.
+    </p>
+</div>
+
+</main>
+
+<footer>
+    SOC FREE CHALLENGES | LEARN. INVESTIGATE. IMPROVE. | 2026
+</footer>
+
+<script>
+const evidence = [
+{
+id:"01",
+title:"Authentication Logs",
+ar:"سجلات المصادقة",
+note:"Authentication records from the identity provider. Times are UTC.",
+arNote:"سجلات المصادقة من مزود الهوية. التوقيت بتوقيت UTC.",
+content:`timestamp,account,source_ip,result
+08:42:11,alex.morgan,198.51.100.77,FAILED
+08:42:19,alex.morgan,198.51.100.77,FAILED
+08:42:31,alex.morgan,198.51.100.77,FAILED
+08:44:02,alex.morgan,198.51.100.77,FAILED
+08:47:26,alex.morgan,198.51.100.77,SUCCESS
+08:49:10,alex.morgan,198.51.100.77,SUCCESS
+
+Normal employee login region: 203.0.113.0/24
+Account: alex.morgan
+MFA status: APPROVED`
+},
+{
+id:"02",
+title:"VPN Activity",
+ar:"نشاط VPN",
+note:"VPN gateway session records for the same employee account.",
+arNote:"سجلات جلسات بوابة VPN لحساب الموظف نفسه.",
+content:`SESSION_ID: VPN-77421
+ACCOUNT: alex.morgan
+SOURCE_IP: 198.51.100.77
+CONNECT_TIME: 08:47:26 UTC
+DISCONNECT_TIME: 09:16:03 UTC
+ASSIGNED_IP: 10.20.5.44
+DEVICE_POSTURE: UNKNOWN
+GEO_POLICY: OUTSIDE_NORMAL_REGION
+MFA: APPROVED
+SESSION_STATUS: CLOSED
+
+Previous 30-day average login region:
+203.0.113.0/24`
+},
+{
+id:"03",
+title:"DNS Queries",
+ar:"استعلامات DNS",
+note:"DNS resolver logs collected from the employee workstation.",
+arNote:"سجلات DNS التي جُمعت من جهاز الموظف.",
+content:`08:53:09  NS-WKS-022  updates.example
+08:54:12  NS-WKS-022  cdn.example
+08:56:43  NS-WKS-022  sync-data.example
+08:57:01  NS-WKS-022  sync-data.example
+08:58:19  NS-WKS-022  sync-data.example
+09:01:22  NS-WKS-022  portal.example
+
+Resolver: 10.20.0.10
+Endpoint: NS-WKS-022
+Note: sync-data.example is not on the approved
+corporate application domain list.`
+},
+{
+id:"04",
+title:"Firewall Logs",
+ar:"سجلات الجدار الناري",
+note:"Outbound connection records from the corporate perimeter.",
+arNote:"سجلات الاتصالات الصادرة من حدود شبكة الشركة.",
+content:`TIME       SRC          DST              PORT ACTION
+09:02:44   10.20.5.44   192.0.2.88       443  ALLOW
+09:03:10   10.20.5.44   192.0.2.88       443  ALLOW
+09:04:55   10.20.5.44   192.0.2.88       443  ALLOW
+09:06:02   10.20.5.44   192.0.2.88       443  ALLOW
+09:07:13   10.20.5.44   203.0.113.18    443  ALLOW
+09:08:30   10.20.5.44   192.0.2.88       443  ALLOW
+
+Destination 192.0.2.88:
+Not present in approved vendor inventory.
+Connection volume: 18.4 MB outbound
+over approximately 5 minutes.`
+},
+{
+id:"05",
+title:"Endpoint Events",
+ar:"أحداث الجهاز",
+note:"Selected endpoint telemetry from NS-WKS-022.",
+arNote:"أحداث مختارة من جهاز NS-WKS-022.",
+content:`08:51:03  User session unlocked
+08:52:17  powershell.exe started
+08:52:18  Parent: explorer.exe
+08:52:22  powershell.exe accessed browser profile
+08:53:05  Browser process accessed credential store
+09:01:51  New scheduled task detected
+09:02:40  Outbound network connection observed
+09:18:30  User account disabled by SOC
+
+Host: NS-WKS-022
+User: alex.morgan
+EDR status: Agent online
+Malware verdict: No confirmed malware detection`
+},
+{
+id:"06",
+title:"User Activity",
+ar:"نشاط المستخدم",
+note:"Fictional HR and identity context associated with the account.",
+arNote:"سياق خيالي من بيانات الموارد البشرية والهوية المرتبطة بالحساب.",
+content:`USER: alex.morgan
+DEPARTMENT: Finance
+ROLE: Accounts Payable
+ASSIGNED_HOST: NS-WKS-022
+NORMAL_WORKING_HOURS: 08:00-17:00 UTC
+
+08:35 UTC - Employee badge entry recorded
+08:40 UTC - Workstation login recorded
+08:42 UTC - Authentication failures begin
+08:47 UTC - VPN session begins from unfamiliar source
+
+Employee statement (09:30 UTC):
+"I was at my desk. I did not initiate a VPN
+connection or approve a login request."
+
+Manager confirmation:
+No approved remote-work request was recorded.`
+},
+{
+id:"07",
+title:"Proxy Records",
+ar:"سجلات الوكيل الشبكي",
+note:"Web proxy records for the affected workstation.",
+arNote:"سجلات وكيل الويب الخاصة بالجهاز المتأثر.",
+content:`TIME       USER          DOMAIN
+08:54:12   alex.morgan   cdn.example
+08:56:43   alex.morgan   sync-data.example
+08:57:01   alex.morgan   sync-data.example
+08:58:19   alex.morgan   sync-data.example
+09:02:44   alex.morgan   sync-data.example
+09:04:55   alex.morgan   sync-data.example
+
+DESTINATION IP: 192.0.2.88
+CATEGORY: UNCLASSIFIED
+UPLOAD DATA: 18.4 MB
+DOWNLOAD DATA: 0.7 MB
+POLICY: CONNECTION ALLOWED
+
+No approved business purpose was found
+for this destination in the case records.`
+},
+{
+id:"08",
+title:"Incident Response Notes",
+ar:"ملاحظات الاستجابة للحادثة",
+note:"Actions and findings documented by the SOC team.",
+arNote:"الإجراءات والنتائج التي وثقها فريق SOC.",
+content:`CASE: IR-2026-002
+SEVERITY: HIGH
+STATUS: CONTAINMENT IN PROGRESS
+
+09:18:30 - Account alex.morgan disabled.
+09:20:14 - Active VPN sessions terminated.
+09:24:50 - NS-WKS-022 isolated from network.
+09:31:12 - Credential reset initiated.
+09:38:40 - Evidence collection completed.
+
+Initial findings:
+- Authentication from unfamiliar source.
+- Employee denies initiating the session.
+- Unusual endpoint process activity.
+- Unapproved external destination.
+- Significant outbound data transfer.
+
+Next steps:
+Preserve logs, review credential exposure,
+examine scheduled task, and determine data scope.`
+}
+];
+
+const questions = [
+{
+en:"Which authentication pattern is the strongest initial warning sign?",
+ar:"ما النمط الذي يمثل أقوى مؤشر تحذير أولي في سجلات المصادقة؟",
+options:[
+["A successful login during normal business hours","تسجيل دخول ناجح خلال ساعات العمل"],
+["Repeated failures followed by a success from an unfamiliar source","محاولات فاشلة متكررة يتبعها نجاح من مصدر غير مألوف"],
+["A single failed login","محاولة دخول فاشلة واحدة"],
+["An account being used on its assigned workstation","استخدام الحساب على جهازه المخصص"]
+],
+answer:1,
+why:"Multiple failures followed by success from an unfamiliar source suggest a possible account compromise, although further evidence is needed."
+},
+{
+en:"What does the VPN record establish?",
+ar:"ماذا يثبت سجل VPN؟",
+options:[
+["The employee definitely initiated the connection","أن الموظف هو من بدأ الاتصال بالتأكيد"],
+["A session was established using the employee account from an unfamiliar source","إنشاء جلسة باستخدام حساب الموظف من مصدر غير مألوف"],
+["The workstation was infected with ransomware","إصابة الجهاز ببرمجية فدية"],
+["All corporate data was stolen","سرقة جميع بيانات الشركة"]
+],
+answer:1,
+why:"The VPN record confirms a session and its source, but does not prove who physically initiated it."
+},
+{
+en:"Why is sync-data.example worth investigating?",
+ar:"لماذا يستحق النطاق sync-data.example التحقيق؟",
+options:[
+["It is automatically malicious because it contains the word sync","لأنه خبيث تلقائيًا بسبب كلمة sync"],
+["It is not on the approved corporate domain list and appears repeatedly","لأنه غير موجود في قائمة النطاقات المعتمدة وظهر عدة مرات"],
+["It belongs to the company email system","لأنه تابع لبريد الشركة"],
+["DNS requests always indicate data theft","لأن استعلامات DNS تعني دائمًا سرقة بيانات"]
+],
+answer:1,
+why:"An unapproved domain with repeated activity is suspicious in this context, but a domain name alone is not proof of maliciousness."
+},
+{
+en:"Which internal address is assigned to the suspicious VPN session?",
+ar:"ما عنوان IP الداخلي المخصص لجلسة VPN المشبوهة؟",
+options:["10.20.0.10","10.20.5.44","192.0.2.88","198.51.100.77"],
+answer:1,
+why:"The VPN log assigns 10.20.5.44 to session VPN-77421. The firewall records use the same source address."
+},
+{
+en:"What does the firewall evidence show?",
+ar:"ماذا توضح أدلة الجدار الناري؟",
+options:[
+["Only inbound connections were blocked","تم حظر الاتصالات الواردة فقط"],
+["Repeated outbound connections to an unapproved external host","اتصالات صادرة متكررة إلى خادم خارجي غير معتمد"],
+["The destination was an approved vendor","أن الوجهة مورد معتمد"],
+["No data left the network","لم تغادر أي بيانات الشبكة"]
+],
+answer:1,
+why:"The firewall records show allowed outbound connections to 192.0.2.88, which is absent from the approved vendor inventory."
+},
+{
+en:"Which endpoint event deserves the closest examination?",
+ar:"أي حدث على الجهاز يستحق الفحص الأكثر دقة؟",
+options:[
+["The workstation was unlocked","إلغاء قفل الجهاز"],
+["PowerShell accessing the browser profile and credential store","وصول PowerShell إلى ملف المتصفح ومخزن بيانات الاعتماد"],
+["The EDR agent being online","بقاء وكيل EDR متصلًا"],
+["The user working during business hours","عمل المستخدم خلال ساعات الدوام"]
+],
+answer:1,
+why:"PowerShell access to browser and credential data is sensitive and requires investigation. It does not alone prove credentials were successfully stolen."
+},
+{
+en:"Which evidence most strongly supports that the employee may not have initiated the VPN session?",
+ar:"ما الدليل الأقوى على احتمال أن الموظف لم يبدأ جلسة VPN بنفسه؟",
+options:[
+["The employee's statement alone","تصريح الموظف وحده"],
+["The unfamiliar source IP combined with the employee's statement and badge/workstation records","مصدر IP غير مألوف مع تصريح الموظف وسجلات دخوله للمبنى والجهاز"],
+["The firewall allowed traffic","سماح الجدار الناري بالاتصال"],
+["The DNS resolver address","عنوان خادم DNS"]
+],
+answer:1,
+why:"Correlating independent records provides stronger support than relying on a single statement."
+},
+{
+en:"What does the 18.4 MB outbound transfer suggest?",
+ar:"ماذا قد يشير نقل 18.4 ميجابايت إلى الخارج؟",
+options:[
+["Confirmed theft of all company records","سرقة مؤكدة لكل سجلات الشركة"],
+["Possible data exfiltration that needs scope analysis","احتمال تسريب بيانات يحتاج إلى تحديد نطاقه"],
+["A normal DNS lookup","استعلام DNS عادي"],
+["Proof that the firewall failed","دليل على فشل الجدار الناري"]
+],
+answer:1,
+why:"The outbound volume and destination are suspicious, but the exact content and sensitivity of the transferred data remain unknown."
+},
+{
+en:"Why should the SOC correlate DNS, proxy, firewall, and VPN records?",
+ar:"لماذا يجب على فريق SOC ربط سجلات DNS والوكيل والجدار الناري وVPN؟",
+options:[
+["To make the report longer","لزيادة طول التقرير"],
+["To connect the account, endpoint, destination, and timeline","لربط الحساب والجهاز والوجهة والتوقيت"],
+["To replace endpoint investigation","لاستبدال فحص الجهاز"],
+["To avoid collecting evidence","لتجنب جمع الأدلة"]
+],
+answer:1,
+why:"Correlation links activity across different systems and helps establish a defensible incident timeline."
+},
+{
+en:"Which containment action was appropriate after the suspicious activity was identified?",
+ar:"أي إجراء احتواء كان مناسبًا بعد اكتشاف النشاط المشبوه؟",
+options:[
+["Delete all logs immediately","حذف جميع السجلات فورًا"],
+["Disable the account, terminate VPN sessions, and isolate the endpoint","تعطيل الحساب وإنهاء جلسات VPN وعزل الجهاز"],
+["Ignore the activity because no malware was detected","تجاهل النشاط لعدم اكتشاف برمجية خبيثة"],
+["Restore the workstation without preserving evidence","استعادة الجهاز دون حفظ الأدلة"]
+],
+answer:1,
+why:"The documented actions reduce ongoing access and preserve the opportunity for investigation."
+},
+{
+en:"Can the evidence prove exactly what data was stolen?",
+ar:"هل تثبت الأدلة بالضبط ما البيانات التي سُرقت؟",
+options:[
+["Yes, all files were stolen","نعم، سُرقت جميع الملفات"],
+["Yes, the exact files are listed","نعم، الملفات محددة في السجلات"],
+["No, the transfer is suspicious but its content and scope are not established","لا، النقل مشبوه لكن محتواه ونطاقه غير محددين"],
+["No data transfer occurred","لم يحدث أي نقل بيانات"]
+],
+answer:2,
+why:"The case records show outbound volume, not the contents of the transferred data. Further forensic analysis is necessary."
+},
+{
+en:"What is the most defensible current incident assessment?",
+ar:"ما التقييم الأكثر دقة للحادثة بناءً على الأدلة الحالية؟",
+options:[
+["A harmless login anomaly","اختلاف بسيط وغير ضار في تسجيل الدخول"],
+["Suspected account compromise with suspicious endpoint activity and possible data exfiltration","اشتباه في اختراق الحساب مع نشاط مشبوه على الجهاز واحتمال تسريب بيانات"],
+["Confirmed ransomware deployment","تأكيد نشر برمجية فدية"],
+["Confirmed theft of the entire finance database","تأكيد سرقة قاعدة بيانات المالية بالكامل"]
+],
+answer:1,
+why:"The combined evidence supports suspected account compromise and possible data exfiltration, but the exact attacker identity and data scope remain unconfirmed."
+}
+];
+
+let language="en";
+let selectedEvidence=0;
+let reviewed=new Set();
+let submitted=false;
+
+function toggleLanguage(){
+    language=language==="en"?"ar":"en";
+    document.documentElement.lang=language;
+    document.documentElement.dir=language==="ar"?"rtl":"ltr";
+    document.getElementById("languageButton").textContent=language==="en"?"العربية":"English";
+    document.querySelectorAll("[data-en]").forEach(el=>{
+        el.innerHTML=el.getAttribute("data-"+language);
+    });
+    renderEvidence();
+    renderViewer();
+    renderQuiz();
+    if(submitted) showResults(false);
+}
+
+function renderEvidence(){
+    const grid=document.getElementById("evidenceGrid");
+    grid.innerHTML="";
+    evidence.forEach((item,index)=>{
+        const button=document.createElement("button");
+        button.className="evidence"+(selectedEvidence===index?" active":"");
+        button.innerHTML=`
+            <span class="number">EVIDENCE ${item.id}</span>
+            <strong>${language==="en"?item.title:item.ar}</strong>
+            <small>${reviewed.has(index)?(language==="en"?"Reviewed":"تمت المراجعة"):(language==="en"?"Click to inspect":"اضغط للفحص")}</small>`;
+        button.onclick=()=>{
+            selectedEvidence=index;
+            reviewed.add(index);
+            renderEvidence();
+            renderViewer();
+            updateProgress();
+        };
+        grid.appendChild(button);
+    });
+}
+
+function renderViewer(){
+    const item=evidence[selectedEvidence];
+    document.getElementById("evidenceTitle").textContent=
+        language==="en"?item.title:item.ar;
+    document.getElementById("evidenceContent").textContent=item.content;
+    document.getElementById("evidenceNote").textContent=
+        language==="en"?item.note:item.arNote;
+}
+
+function updateProgress(){
+    document.getElementById("progress").style.width=
+        (reviewed.size/evidence.length*100)+"%";
+}
+
+function renderQuiz(){
+    const root=document.getElementById("quiz");
+    root.innerHTML="";
+    questions.forEach((q,i)=>{
+        const wrapper=document.createElement("div");
+        wrapper.className="question";
+        const heading=document.createElement("h3");
+        heading.innerHTML=`<span class="qnum">QUESTION ${String(i+1).padStart(2,"0")}</span><br>${language==="en"?q.en:q.ar}`;
+        wrapper.appendChild(heading);
+        q.options.forEach((option,j)=>{
+            const label=document.createElement("label");
+            label.className="option";
+            const input=document.createElement("input");
+            input.type="radio";
+            input.name="q"+i;
+            input.value=j;
+            if(submitted) input.disabled=true;
+            label.appendChild(input);
+            const span=document.createElement("span");
+            span.textContent=option[language==="en"?0:1];
+            label.appendChild(span);
+            wrapper.appendChild(label);
+        });
+        root.appendChild(wrapper);
+    });
+    if(submitted){
+        const inputs=root.querySelectorAll("input");
+        inputs.forEach(input=>{
+            const qIndex=Number(input.name.slice(1));
+            input.checked=answers[qIndex]===Number(input.value);
+        });
+    }
+}
+
+let answers=[];
+
+function submitQuiz(){
+    if(submitted)return;
+    const newAnswers=[];
+    for(let i=0;i<questions.length;i++){
+        const selected=document.querySelector(`input[name="q${i}"]:checked`);
+        if(!selected){
+            alert(language==="en"?"Please answer all 12 questions before submitting.":"يرجى الإجابة عن جميع الأسئلة الاثني عشر قبل التسليم.");
+            return;
+        }
+        newAnswers.push(Number(selected.value));
+    }
+    answers=newAnswers;
+    submitted=true;
+    showResults(true);
+}
+
+function showResults(scroll=true){
+    const score=answers.reduce((total,answer,i)=>
+        total+(answer===questions[i].answer?1:0),0);
+    const percentage=Math.round(score/questions.length*100);
+    const root=document.getElementById("result");
+    root.style.display="block";
+    let html=`
+        <h2>${language==="en"?"Investigation Submitted":"تم تسليم التحقيق"}</h2>
+        <div class="score">${score} / 12</div>
+        <p>${percentage}% ${language==="en"?"Overall Score":"النتيجة النهائية"}</p>
+        <p>${language==="en"?"Review the explanations below to understand the evidence and reasoning.":"راجع التفسيرات أدناه لفهم الأدلة وطريقة التحليل."}</p>
+        <div class="explanation"><strong>${language==="en"?"Case assessment":"تقييم القضية"}:</strong><br>
+        ${language==="en"?
+        "The evidence supports suspected account compromise, suspicious endpoint activity, and possible data exfiltration. The exact attacker identity and transferred data remain unconfirmed.":
+        "تدعم الأدلة الاشتباه في اختراق الحساب ونشاط مشبوه على الجهاز واحتمال تسريب بيانات. هوية المهاجم والبيانات المنقولة لم يتم تأكيدهما."}
+        </div>`;
+    questions.forEach((q,i)=>{
+        const correct=answers[i]===q.answer;
+        html+=`<div class="explanation">
+            <strong>${language==="en"?"Question":"السؤال"} ${i+1} — ${correct?(language==="en"?"Correct":"صحيح"):(language==="en"?"Incorrect":"غير صحيح")}</strong><br>
+            ${language==="en"?"Correct answer: ":"الإجابة الصحيحة: "}${q.options[q.answer][language==="en"?0:1]}<br>
+            ${language==="en"?q.why:
+            [
+            "تكرار المحاولات الفاشلة ثم نجاح الدخول من مصدر غير مألوف يشير إلى احتمال اختراق الحساب، ويحتاج إلى أدلة إضافية.",
+            "يثبت السجل وجود جلسة VPN ومصدرها، لكنه لا يثبت هوية الشخص الذي بدأها فعليًا.",
+            "النطاق غير المعتمد وتكرار نشاطه يجعلان التحقيق فيه مهمًا، لكن اسم النطاق وحده لا يثبت أنه خبيث.",
+            "خصص سجل VPN العنوان 10.20.5.44 للجلسة، وتستخدمه سجلات الجدار الناري كمصدر.",
+            "تظهر السجلات اتصالات صادرة مسموحًا بها إلى وجهة غير موجودة في قائمة الموردين المعتمدين.",
+            "وصول PowerShell إلى بيانات المتصفح وبيانات الاعتماد نشاط حساس يحتاج إلى فحص، لكنه لا يثبت وحده سرقة بيانات الاعتماد.",
+            "ربط السجلات المستقلة يقدم دعمًا أقوى من الاعتماد على تصريح واحد فقط.",
+            "حجم النقل والوجهة مشبوهان، لكن محتوى البيانات وحساسيتها لا يزالان غير معروفين.",
+            "يساعد الربط بين السجلات على وصل النشاط بالحساب والجهاز والوجهة وبناء خط زمني موثوق.",
+            "تقلل هذه الإجراءات إمكانية استمرار الوصول وتحافظ على فرصة التحقيق.",
+            "توضح السجلات حجم البيانات الصادرة، ولا توضح محتواها. يلزم فحص جنائي إضافي.",
+            "تدعم الأدلة مجتمعة الاشتباه في اختراق الحساب وتسريب محتمل، لكن هوية المهاجم ونطاق البيانات غير مؤكدين."
+            ][i]}
+        </div>`;
+    });
+    root.innerHTML=html;
+    if(scroll)root.scrollIntoView({behavior:"smooth",block:"start"});
+    document.getElementById("submitButton").disabled=true;
+    renderQuiz();
+}
+
+function resetQuiz(){
+    if(submitted){
+        if(!confirm(language==="en"?"Reset the investigation and clear your result?":"هل تريد إعادة التحقيق ومسح النتيجة؟"))return;
+    }
+    submitted=false;
+    answers=[];
+    document.getElementById("result").style.display="none";
+    document.getElementById("submitButton").disabled=false;
+    renderQuiz();
+}
+
+renderEvidence();
+renderViewer();
+renderQuiz();
+</script>
+</body>
+</html>
