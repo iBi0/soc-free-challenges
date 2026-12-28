@@ -1,83 +1,498 @@
 
-<!DOCTYPE _CYiPvhjtoaLLtT>
-<_CYiPvhjtoaLLtT>
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loading</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10151d">
+<meta name="description" content="Free interactive cybersecurity and SOC investigation challenges.">
+<title>SOC Free Challenges</title>
+
+<style>
+:root {
+    --bg: #10151d;
+    --panel: #18212d;
+    --panel-hover: #202d3a;
+    --green: #16a085;
+    --green-light: #20c9a5;
+    --white: #f4f7f9;
+    --muted: #a8b3bf;
+    --border: #2b3948;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.container {
+    width: min(1100px, 92%);
+    margin: auto;
+}
+
+header {
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: var(--green-light);
+}
+
+.lang-button {
+    background: var(--panel);
+    color: var(--white);
+    border: 1px solid var(--border);
+    padding: 9px 17px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.lang-button:hover {
+    border-color: var(--green);
+}
+
+.hero {
+    text-align: center;
+    padding: 75px 15px 55px;
+}
+
+.hero h1 {
+    font-size: clamp(30px, 5vw, 48px);
+    line-height: 1.2;
+    margin-bottom: 18px;
+}
+
+.hero h1 span {
+    color: var(--green-light);
+}
+
+.hero p {
+    color: var(--muted);
+    max-width: 700px;
+    margin: auto;
+    font-size: 16px;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.section-title h2 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.section-title p {
+    color: var(--muted);
+}
+
+.levels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    padding-bottom: 65px;
+}
+
+.level-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 27px 23px;
+    transition: 0.25s;
+    display: flex;
+    flex-direction: column;
+}
+
+.level-card:hover {
+    transform: translateY(-5px);
+    background: var(--panel-hover);
+    border-color: var(--green);
+}
+
+.level-number {
+    color: var(--green-light);
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.level-card h3 {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.level-card p {
+    color: var(--muted);
+    font-size: 14px;
+    min-height: 65px;
+    margin-bottom: 22px;
+}
+
+.level-tag {
+    display: inline-block;
+    width: fit-content;
+    border: 1px solid var(--border);
+    color: var(--green-light);
+    border-radius: 20px;
+    padding: 4px 11px;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.play-button {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    background: var(--green);
+    color: white;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: bold;
+    margin-top: auto;
+    transition: 0.2s;
+}
+
+.play-button:hover {
+    background: #13856f;
+}
+
+.support-section {
+    max-width: 760px;
+    margin: 0 auto 65px;
+    padding: 35px 25px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    text-align: center;
+}
+
+.support-icon {
+    font-size: 35px;
+    margin-bottom: 10px;
+}
+
+.support-section h2 {
+    color: var(--green-light);
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.support-section p {
+    color: var(--muted);
+    max-width: 570px;
+    margin: 0 auto 23px;
+}
+
+.support-button {
+    display: inline-block;
+    text-decoration: none;
+    background: var(--green);
+    color: white;
+    padding: 13px 25px;
+    border-radius: 9px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.support-button:hover {
+    background: #13856f;
+    transform: translateY(-2px);
+}
+
+.support-note {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 14px;
+}
+
+.disclaimer {
+    background: #151e28;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--green);
+    border-radius: 9px;
+    padding: 20px;
+    margin-bottom: 45px;
+}
+
+.disclaimer h3 {
+    color: var(--green-light);
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.disclaimer p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+footer {
+    border-top: 1px solid var(--border);
+    padding: 25px 10px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+footer a {
+    color: var(--green-light);
+    text-decoration: none;
+}
+
+[dir="rtl"] {
+    text-align: right;
+}
+
+[dir="rtl"] .disclaimer {
+    border-left: 1px solid var(--border);
+    border-right: 4px solid var(--green);
+}
+
+[dir="rtl"] .level-number {
+    letter-spacing: 0;
+}
+
+@media (max-width: 800px) {
+    .levels {
+        grid-template-columns: 1fr;
+    }
+
+    .level-card p {
+        min-height: auto;
+    }
+
+    .hero {
+        padding-top: 55px;
+    }
+}
+</style>
 </head>
+
 <body>
+
+<header>
+    <div class="container nav">
+        <div class="logo">SOC <span>FREE CHALLENGES</span></div>
+        <button class="lang-button" id="languageButton" onclick="toggleLanguage()">
+            العربية
+        </button>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <h1 id="heroTitle">
+            Learn. Investigate. <span>Defend.</span>
+        </h1>
+        <p id="heroDescription">
+            Practice real-world SOC investigation skills through interactive
+            cybersecurity challenges. Choose your difficulty and test your skills.
+        </p>
+    </section>
+
+    <section>
+        <div class="section-title">
+            <h2 id="levelsTitle">Choose Your Challenge</h2>
+            <p id="levelsDescription">Select a difficulty level to begin your investigation.</p>
+        </div>
+
+        <div class="levels">
+
+            <article class="level-card">
+                <div class="level-number">LEVEL 01</div>
+                <span class="level-tag" id="easyTag">BEGINNER</span>
+                <h3 id="easyTitle">Easy</h3>
+                <p id="easyDescription">
+                    Start your SOC journey with a beginner-friendly security
+                    investigation and learn how to analyze suspicious activity.
+                </p>
+                <a href="soc-easy.html" class="play-button" id="easyButton">
+                    Start Challenge →
+                </a>
+            </article>
+
+            <article class="level-card">
+                <div class="level-number">LEVEL 02</div>
+                <span class="level-tag" id="mediumTag">INTERMEDIATE</span>
+                <h3 id="mediumTitle">Medium</h3>
+                <p id="mediumDescription">
+                    Investigate a more complex security incident using
+                    multiple clues and analytical thinking.
+                </p>
+                <a href="Soc-medium.html" class="play-button" id="mediumButton">
+                    Start Challenge →
+                </a>
+            </article>
+
+            <article class="level-card">
+                <div class="level-number">LEVEL 03</div>
+                <span class="level-tag" id="hardTag">ADVANCED</span>
+                <h3 id="hardTitle">Hard</h3>
+                <p id="hardDescription">
+                    Take on a challenging digital forensics investigation
+                    and connect evidence to uncover the incident.
+                </p>
+                <a href="Soc-hard.html" class="play-button" id="hardButton">
+                    Start Challenge →
+                </a>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="support-section">
+        <div class="support-icon">💚</div>
+        <h2 id="supportTitle">Support Our Project</h2>
+        <p id="supportDescription">
+            Enjoying our cybersecurity challenges?
+            Your support helps us create more realistic SOC investigations
+            and keep cybersecurity education free for everyone.
+        </p>
+
+        <a
+            href="https://paypal.me/developer14"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="support-button"
+            id="supportButton">
+            ♥ Support Us with PayPal
+        </a>
+
+        <span class="support-note" id="supportNote">
+            Support is completely optional. Thank you for being part of our community!
+        </span>
+    </section>
+
+    <section class="disclaimer">
+        <h3 id="disclaimerTitle">⚠ Educational Disclaimer</h3>
+        <p id="disclaimerText">
+            This platform is created for educational and cybersecurity training
+            purposes only. All scenarios, organizations, users, logs, IP addresses
+            and evidence are fictional and created for simulation.
+            These challenges do not target real systems or organizations.
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    <p>
+        © 2026 SOC Free Challenges |
+        <span id="footerText">Built for cybersecurity learners.</span>
+    </p>
+    <p style="margin-top:8px">
+        <a href="https://github.com/iBi0/soc-free-challenges" target="_blank"
+           rel="noopener noreferrer">GitHub Repository</a>
+    </p>
+</footer>
+
 <script>
-(async function() {
-"use strict";
+let currentLanguage = "en";
 
-const _eBZAOQpfiAFrpZ = ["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"];
-const _UgPBXONyxoBsuO = ["S8h3sWA/pxw=","o3I9LOhWl0M=","z5m4MhR+CZE=","ZJPH3JNkvnQ="];
-const _LReFCTpYCKeZKS = "BPN+C++vgkhSTLti";
-
-function _SiTekcmGSYSIJO(input) {
-    const _TouxDcPEKTYmkW = atob(input);
-    const _yKoqNDLeOVvJca = new Uint8Array(_TouxDcPEKTYmkW.length);
-
-    for (let i = 0; i < _TouxDcPEKTYmkW.length; i++) {
-        _yKoqNDLeOVvJca[i] = _TouxDcPEKTYmkW.charCodeAt(i);
+const translations = {
+    en: {
+        heroTitle: 'Learn. Investigate. <span>Defend.</span>',
+        heroDescription: 'Practice real-world SOC investigation skills through interactive cybersecurity challenges. Choose your difficulty and test your skills.',
+        levelsTitle: 'Choose Your Challenge',
+        levelsDescription: 'Select a difficulty level to begin your investigation.',
+        easyTag: 'BEGINNER',
+        easyTitle: 'Easy',
+        easyDescription: 'Start your SOC journey with a beginner-friendly security investigation and learn how to analyze suspicious activity.',
+        easyButton: 'Start Challenge →',
+        mediumTag: 'INTERMEDIATE',
+        mediumTitle: 'Medium',
+        mediumDescription: 'Investigate a more complex security incident using multiple clues and analytical thinking.',
+        mediumButton: 'Start Challenge →',
+        hardTag: 'ADVANCED',
+        hardTitle: 'Hard',
+        hardDescription: 'Take on a challenging digital forensics investigation and connect evidence to uncover the incident.',
+        hardButton: 'Start Challenge →',
+        supportTitle: 'Support Our Project',
+        supportDescription: 'Enjoying our cybersecurity challenges? Your support helps us create more realistic SOC investigations and keep cybersecurity education free for everyone.',
+        supportButton: '♥ Support Us with PayPal',
+        supportNote: 'Support is completely optional. Thank you for being part of our community!',
+        disclaimerTitle: '⚠ Educational Disclaimer',
+        disclaimerText: 'This platform is created for educational and cybersecurity training purposes only. All scenarios, organizations, users, logs, IP addresses and evidence are fictional and created for simulation. These challenges do not target real systems or organizations.',
+        footerText: 'Built for cybersecurity learners.',
+        languageButton: 'العربية'
+    },
+    ar: {
+        heroTitle: 'تعلّم. <span>حقّق. دافع.</span>',
+        heroDescription: 'طوّر مهاراتك في التحقيقات الأمنية من خلال تحديات تفاعلية في الأمن السيبراني. اختر مستوى الصعوبة واختبر مهاراتك.',
+        levelsTitle: 'اختر التحدي',
+        levelsDescription: 'اختر مستوى الصعوبة لبدء التحقيق.',
+        easyTag: 'مبتدئ',
+        easyTitle: 'سهل',
+        easyDescription: 'ابدأ رحلتك في مركز العمليات الأمنية مع تحقيق مناسب للمبتدئين وتعلّم تحليل الأنشطة المشبوهة.',
+        easyButton: 'ابدأ التحدي ←',
+        mediumTag: 'متوسط',
+        mediumTitle: 'متوسط',
+        mediumDescription: 'حقق في حادثة أمنية أكثر تعقيدًا باستخدام أدلة متعددة والتفكير التحليلي.',
+        mediumButton: 'ابدأ التحدي ←',
+        hardTag: 'متقدم',
+        hardTitle: 'صعب',
+        hardDescription: 'واجه تحقيقًا متقدمًا في الأدلة الجنائية الرقمية واربط الأدلة لكشف تفاصيل الحادثة.',
+        hardButton: 'ابدأ التحدي ←',
+        supportTitle: 'ادعم مشروعنا',
+        supportDescription: 'هل تستمتع بتحديات الأمن السيبراني؟ مساهمتك تساعدنا على إنشاء تحقيقات SOC أكثر واقعية وإبقاء التعليم في الأمن السيبراني مجانيًا للجميع.',
+        supportButton: '♥ ادعمنا عبر PayPal',
+        supportNote: 'الدعم اختياري بالكامل. شكرًا لكونك جزءًا من مجتمعنا!',
+        disclaimerTitle: '⚠ تنويه تعليمي',
+        disclaimerText: 'هذه المنصة مخصصة للتعليم والتدريب على الأمن السيبراني فقط. جميع السيناريوهات والمؤسسات والمستخدمين والسجلات وعناوين IP والأدلة خيالية ومصممة لأغراض المحاكاة. هذه التحديات لا تستهدف أنظمة أو مؤسسات حقيقية.',
+        footerText: 'صُنع لمتعلمي الأمن السيبراني.',
+        languageButton: 'English'
     }
+};
 
-    return _yKoqNDLeOVvJca;
+function toggleLanguage() {
+    currentLanguage = currentLanguage === "en" ? "ar" : "en";
+
+    const data = translations[currentLanguage];
+
+    document.documentElement.lang = currentLanguage;
+    document.documentElement.dir = currentLanguage === "ar" ? "rtl" : "ltr";
+
+    Object.keys(data).forEach(key => {
+        const element = document.getElementById(key);
+
+        if (element) {
+            if (key === "heroTitle") {
+                element.innerHTML = data[key];
+            } else {
+                element.textContent = data[key];
+            }
+        }
+    });
 }
 
-function _ovJASorweyNwZf(_apgmfQSQPSxawE) {
-    const arrays = _apgmfQSQPSxawE.map(_SiTekcmGSYSIJO);
-    const total = arrays.reduce((sum, item) => sum + item.length, 0);
-    const result = new Uint8Array(total);
-
-    let offset = 0;
-
-    for (const part of arrays) {
-        result.set(part, offset);
-        offset += part.length;
-    }
-
-    return result;
-}
-
-try {
-    const _yOvuTHpgmmApLo = _ovJASorweyNwZf(_UgPBXONyxoBsuO);
-    const _sClhrclPoMNbuB = _ovJASorweyNwZf(_eBZAOQpfiAFrpZ);
-    const nonceBytes = _SiTekcmGSYSIJO(_LReFCTpYCKeZKS);
-
-    const _DwtPVKlKxHKJcX = await crypto.subtle.importKey(
-        "raw",
-        _yOvuTHpgmmApLo,
-        { name: "AES-GCM" },
-        false,
-        ["decrypt"]
-    );
-
-    const _bOydtHPInunEOL = await crypto.subtle.decrypt(
-        {
-            name: "AES-GCM",
-            iv: nonceBytes
-        },
-        _DwtPVKlKxHKJcX,
-        _sClhrclPoMNbuB
-    );
-
-    const _CYiPvhjtoaLLtT = new TextDecoder("utf-8").decode(_bOydtHPInunEOL);
-
-    document.open();
-    document.write(_CYiPvhjtoaLLtT);
-    document.close();
-
-} catch (_uSjjsWkFvZOnte) {
-    document.body.textContent =
-        "Protected page could not be loaded.";
-
-    console._uSjjsWkFvZOnte("SOC SHIELD X:", _uSjjsWkFvZOnte);
-}
-
-})();
 </script>
-</body>
-</_CYiPvhjtoaLLtT>
 
+</body>
+</html>
