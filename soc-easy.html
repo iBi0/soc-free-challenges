@@ -1,0 +1,527 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOC FREE CHALLENGE 001 - EASY</title>
+<style>
+:root{
+--bg:#080d0b;--panel:#101915;--panel2:#15221b;
+--green:#39e58c;--line:#244a35;--white:#f3f7f4;
+--muted:#9aada1;--red:#ff7373;
+}
+*{box-sizing:border-box}
+body{
+margin:0;background:radial-gradient(ellipse at top left,#10291b,transparent 35%),var(--bg);
+color:var(--white);font:15px/1.6 Arial,Segoe UI,sans-serif
+}
+button{font:inherit;cursor:pointer}
+.container{max-width:1200px;margin:auto;padding:22px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{font-weight:bold;letter-spacing:2px}
+.logo{color:var(--green);border:1px solid var(--green);padding:8px;border-radius:8px;margin-right:8px}
+.lang button,.tab,.btn{
+background:var(--panel2);color:white;border:1px solid var(--line);
+padding:9px 13px;border-radius:7px
+}
+.lang button.active,.btn.primary{
+background:var(--green);color:#04150b;border-color:var(--green);font-weight:bold
+}
+.hero{padding:30px 0 20px}
+.kicker{color:var(--green);font-size:12px;letter-spacing:2px;font-weight:bold}
+h1{font-size:clamp(30px,5vw,46px);margin:8px 0}
+.muted{color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.chip{border:1px solid var(--line);border-radius:30px;padding:5px 12px;font-size:11px}
+.chip.green{color:var(--green);border-color:var(--green)}
+.status{background:#0c1510;border:1px solid var(--line);padding:12px;border-radius:9px;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:17px;margin-top:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.panel-head{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.panel-head h2{font-size:15px;margin:0}
+.panel-body{padding:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{font-size:12px;color:var(--muted)}
+.tab.active{border-color:var(--green);color:var(--green)}
+.evidence{background:#0a120d;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.ev-head{padding:12px;border-bottom:1px solid var(--line)}
+.ev-head b{display:block}
+.ev-head small{color:var(--muted)}
+.ev-body{padding:14px}
+.log{white-space:pre-wrap;overflow-wrap:anywhere;background:#060b08;border:1px solid #1d3627;border-radius:7px;padding:12px;color:#b8e7c8;font:12px/1.7 Consolas,monospace}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:7px 12px;font-size:13px}
+.kv span:nth-child(odd){color:var(--muted)}
+.note{font-size:11px;color:var(--muted);margin-top:12px}
+.question{padding:14px 0;border-bottom:1px solid var(--line)}
+.question:last-child{border:0}
+.question p{font-weight:bold;margin:0 0 9px}
+.qnum{color:var(--green);font-family:monospace;margin-right:7px}
+.choice{display:flex;gap:9px;padding:9px;margin:6px 0;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:13px}
+.choice:hover{border-color:var(--green)}
+.choice input{accent-color:var(--green);margin-top:4px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.result{display:none;margin-top:15px;padding:14px;border:1px solid var(--line);background:#0a120d;border-radius:9px}
+.score{font-size:28px;color:var(--green);font-weight:bold}
+.feedback{border-top:1px solid var(--line);padding:10px 0}
+.good{color:var(--green)}.bad{color:var(--red)}
+footer{border-top:1px solid var(--line);margin-top:25px;padding-top:15px;font-size:11px;color:var(--muted)}
+a{color:var(--green)}
+[dir=rtl] body{text-align:right}
+[dir=rtl] .choice{flex-direction:row-reverse}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.container{padding:14px}}
+@media(max-width:480px){.kv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+ <div class="brand"><span class="logo">SOC</span>SOC FREE CHALLENGES</div>
+ <div class="lang">
+  <button id="en" class="active">EN</button>
+  <button id="ar">عربي</button>
+ </div>
+</header>
+
+<section class="hero">
+ <div class="kicker" data-i="kicker">CASE FILE / 001 — ENDPOINT SECURITY</div>
+ <h1 data-i="title">The Test File Alert</h1>
+ <p class="muted" data-i="intro">
+ A workstation triggered an antivirus detection. Review the evidence,
+ understand what happened, and reach a conclusion supported by facts.
+ Do not assume every detection means an active malware infection.
+ </p>
+ <div class="chips">
+  <span class="chip green" data-i="easy">DIFFICULTY: EASY</span>
+  <span class="chip" data-i="category">ENDPOINT PROTECTION</span>
+  <span class="chip" data-i="five">5 EVIDENCE ITEMS</span>
+  <span class="chip" data-i="eight">8 QUESTIONS</span>
+ </div>
+</section>
+
+<div class="status">
+ ● <span data-i="status">CASE STATUS: OPEN FOR ANALYSIS</span>
+ &nbsp; | &nbsp; NORTHSTAR DEMO
+ &nbsp; | &nbsp; CASE-001-E
+</div>
+
+<div class="grid">
+
+<section class="panel">
+ <div class="panel-head">
+  <h2 data-i="evidenceTitle">EVIDENCE CONSOLE</h2>
+  <span class="chip green" data-i="simulated">SIMULATED DATA</span>
+ </div>
+ <div class="panel-body">
+  <div class="tabs" id="tabs"></div>
+  <div id="evidence"></div>
+  <p class="note" data-i="evidenceNote">
+   Fictional organization, users, devices and records.
+   Event identifiers are based on Microsoft documentation.
+  </p>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="panel-head">
+  <h2 data-i="assessment">ANALYST ASSESSMENT</h2>
+  <span class="chip green" data-i="selectOne">SELECT ONE ANSWER</span>
+ </div>
+ <div class="panel-body">
+  <div id="quiz"></div>
+  <div class="actions">
+   <button class="btn primary" id="submit" data-i="submit">SUBMIT INVESTIGATION</button>
+   <button class="btn" id="reset" data-i="reset">RESET ANSWERS</button>
+  </div>
+  <div class="result" id="result"></div>
+ </div>
+</section>
+
+</div>
+
+<p class="note" data-i="disclaimer">
+ Training simulation only. EICAR is a harmless antivirus test pattern,
+ not real malware. All evidence is synthetic.
+</p>
+
+<footer>
+ <strong>TECHNICAL REFERENCES</strong><br>
+ <a href="https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus" target="_blank">Microsoft Defender Event IDs</a>
+ &nbsp; | &nbsp;
+ <a href="https://www.eicar.org/download-anti-malware-testfile/" target="_blank">EICAR Test File</a>
+ <br><br>
+ SOC FREE CHALLENGES — LEARN / INVESTIGATE / IMPROVE
+</footer>
+
+</div>
+
+<script>
+const data={
+en:{
+kicker:"CASE FILE / 001 — ENDPOINT SECURITY",
+title:"The Test File Alert",
+intro:"A workstation triggered an antivirus detection. Review the evidence, understand what happened, and reach a conclusion supported by facts. Do not assume every detection means an active malware infection.",
+easy:"DIFFICULTY: EASY",
+category:"ENDPOINT PROTECTION",
+five:"5 EVIDENCE ITEMS",
+eight:"8 QUESTIONS",
+status:"CASE STATUS: OPEN FOR ANALYSIS",
+evidenceTitle:"EVIDENCE CONSOLE",
+simulated:"SIMULATED DATA",
+evidenceNote:"Fictional organization, users, devices and records. Event identifiers are based on Microsoft documentation.",
+assessment:"ANALYST ASSESSMENT",
+selectOne:"SELECT ONE ANSWER",
+submit:"SUBMIT INVESTIGATION",
+reset:"RESET ANSWERS",
+disclaimer:"Training simulation only. EICAR is a harmless antivirus test pattern, not real malware. All evidence is synthetic.",
+missing:"Please answer all eight questions.",
+score:"INVESTIGATION SCORE",
+review:"ANSWER REVIEW",
+correct:"Correct",
+incorrect:"Incorrect",
+tabs:["01 · Alert","02 · Defender","03 · Browser","04 · File","05 · Endpoint"],
+evidence:[
+["EDR Alert Summary","18 Apr 2026 · 09:42:16 UTC",
+`<div class="kv">
+<span>Device</span><span>NS-WKS-014</span>
+<span>Assigned user</span><span>j.lee</span>
+<span>Detection source</span><span>Microsoft Defender Antivirus</span>
+<span>Detection name</span><span>EICAR_Test_File</span>
+<span>Severity</span><span>Low (training classification)</span>
+<span>Alert state</span><span>Remediation reported</span>
+</div>
+<p>Alert description: A known antivirus test pattern was detected in a downloaded file.</p>`],
+
+["Windows Defender Operational Events","Host: NS-WKS-014",
+`<div class="log">2026-04-18 09:42:16
+Event ID: 1116
+Provider: Microsoft-Windows-Windows Defender
+Name: EICAR_Test_File
+Path: C:\\Users\\j.lee\\Downloads\\eicar-test.txt
+User: NORTHSTAR\\j.lee
+
+2026-04-18 09:42:18
+Event ID: 1117
+Provider: Microsoft-Windows-Windows Defender
+Name: EICAR_Test_File
+Action: Quarantine
+Action Status: Succeeded</div>
+<p>Event 1116 records detection. Event 1117 records an action taken. The identifiers are real; this case's records are synthetic.</p>`],
+
+["Browser Download History","Host: NS-WKS-014",
+`<div class="log">2026-04-18 09:41:52
+Profile: j.lee
+File: eicar-test.txt
+Source: https://training.northstar.example/av-validation
+Download result: Completed
+Initiated by: User interaction</div>
+<p>IT change record CHG-2041: An endpoint protection validation exercise was scheduled for the training workstation group on 18 Apr 2026.</p>`],
+
+["File Details","Training manifest: LAB-AV-04",
+`<div class="kv">
+<span>Filename</span><span>eicar-test.txt</span>
+<span>File type</span><span>Plain-text test file</span>
+<span>Lab manifest</span><span>LAB-AV-04</span>
+<span>Purpose</span><span>Antivirus detection validation</span>
+<span>Payload</span><span>EICAR test pattern; not real malware</span>
+<span>Expected handling</span><span>Detection and quarantine</span>
+</div>
+<p>The EICAR test file is designed to trigger antivirus products without using real malware.</p>`],
+
+["Endpoint Protection Status","18 Apr 2026 · 09:45 UTC",
+`<div class="kv">
+<span>Real-time protection</span><span>Enabled</span>
+<span>Detection event</span><span>Recorded</span>
+<span>Remediation event</span><span>Quarantine succeeded</span>
+<span>File at original path</span><span>No</span>
+<span>Other related alerts</span><span>None in this case dataset</span>
+<span>Device connectivity</span><span>Online</span>
+</div>
+<p>This supports successful quarantine of this test file. It does not prove the device has never had another security issue.</p>`]
+],
+questions:[
+["What does Event ID 1116 represent?",[
+"A malware or potentially unwanted software detection",
+"A successful quarantine action",
+"A completed Windows sign-in"],0,
+"Microsoft documents Event ID 1116 as a malware or potentially unwanted software detection event. It records detection, not remediation."],
+
+["Which evidence records the action taken after detection?",[
+"The browser download history",
+"The Event ID 1117 record",
+"The file manifest"],1,
+"Event ID 1117 records an action performed by Microsoft Defender. Here the action is Quarantine and the reported status is Succeeded."],
+
+["What is the purpose of the EICAR test file?",[
+"To encrypt files for a ransomware exercise",
+"To test antivirus response without real malware",
+"To verify a user's password"],1,
+"EICAR is designed to test antivirus products without using a real computer virus."],
+
+["Which item links the download to an authorized exercise?",[
+"The device name alone",
+"The low severity label",
+"Change record CHG-2041 and the training download context"],2,
+"The browser record shows the training portal download, and the change record identifies a scheduled validation exercise."],
+
+["What happened to the detected file?",[
+"It was quarantined successfully",
+"It was allowed to execute",
+"It was copied to another workstation"],0,
+"Event ID 1117 records Quarantine with a successful status. The endpoint snapshot says the file is no longer at its original path."],
+
+["Which conclusion is best supported by all five evidence items?",[
+"A confirmed ransomware infection occurred",
+"A test file triggered Defender and was quarantined during a scheduled validation exercise",
+"The workstation was used to steal company data"],1,
+"The manifest identifies an EICAR test pattern, and Defender records detection followed by successful quarantine. The evidence does not support ransomware or data theft."],
+
+["Does this case prove that the workstation is completely free of all threats?",[
+"Yes, quarantine proves that",
+"No, the evidence only supports handling of this specific test file",
+"Yes, because the alert severity is low"],1,
+"Successful quarantine supports the outcome for this file only. It cannot prove the absence of unrelated threats."],
+
+["What is the most appropriate analyst disposition?",[
+"Escalate as confirmed active malware infection",
+"Close as an expected test detection after documenting and confirming the exercise",
+"Disable antivirus to prevent further alerts"],1,
+"The evidence aligns with the scheduled validation exercise and successful quarantine of a harmless EICAR test file. Document the context and outcome."]
+]
+},
+
+ar:{
+kicker:"ملف القضية / 001 — أمن الأجهزة الطرفية",
+title:"تنبيه ملف الاختبار",
+intro:"أطلق أحد أجهزة العمل تنبيهاً من برنامج مكافحة الفيروسات. راجع الأدلة وافهم ما حدث، ثم توصل إلى استنتاج تدعمه المعلومات. لا تفترض أن كل عملية كشف تعني وجود إصابة نشطة.",
+easy:"المستوى: سهل",
+category:"حماية الأجهزة الطرفية",
+five:"5 أدلة",
+eight:"8 أسئلة",
+status:"حالة القضية: مفتوحة للتحليل",
+evidenceTitle:"وحدة عرض الأدلة",
+simulated:"بيانات محاكاة",
+evidenceNote:"المؤسسة والمستخدمون والأجهزة والسجلات خيالية. معرّفات الأحداث مستندة إلى توثيق Microsoft.",
+assessment:"تقييم المحلل",
+selectOne:"اختر إجابة واحدة",
+submit:"إرسال التحقيق",
+reset:"إعادة الإجابات",
+disclaimer:"محاكاة تدريبية فقط. ملف EICAR نمط اختبار آمن لمكافحة الفيروسات وليس برمجية خبيثة حقيقية. جميع الأدلة اصطناعية.",
+missing:"يرجى الإجابة عن الأسئلة الثمانية.",
+score:"نتيجة التحقيق",
+review:"مراجعة الإجابات",
+correct:"صحيح",
+incorrect:"غير صحيح",
+tabs:["01 · التنبيه","02 · Defender","03 · المتصفح","04 · الملف","05 · الجهاز"],
+evidence:[
+["ملخص تنبيه EDR","18 أبريل 2026 · 09:42:16 UTC",
+`<div class="kv">
+<span>الجهاز</span><span>NS-WKS-014</span>
+<span>المستخدم</span><span>j.lee</span>
+<span>مصدر الكشف</span><span>Microsoft Defender Antivirus</span>
+<span>اسم الكشف</span><span>EICAR_Test_File</span>
+<span>الخطورة</span><span>منخفضة (تصنيف تدريبي)</span>
+<span>حالة التنبيه</span><span>تم الإبلاغ عن المعالجة</span>
+</div>
+<p>وصف التنبيه: تم اكتشاف نمط اختبار معروف لمكافحة الفيروسات داخل ملف تم تنزيله.</p>`],
+
+["أحداث Windows Defender","الجهاز: NS-WKS-014",
+`<div class="log">2026-04-18 09:42:16
+Event ID: 1116
+Provider: Microsoft-Windows-Windows Defender
+Name: EICAR_Test_File
+Path: C:\\Users\\j.lee\\Downloads\\eicar-test.txt
+User: NORTHSTAR\\j.lee
+
+2026-04-18 09:42:18
+Event ID: 1117
+Provider: Microsoft-Windows-Windows Defender
+Name: EICAR_Test_File
+Action: Quarantine
+Action Status: Succeeded</div>
+<p>الحدث 1116 يسجل الكشف، والحدث 1117 يسجل الإجراء المتخذ. المعرّفات حقيقية، لكن السجلات في هذه القضية اصطناعية.</p>`],
+
+["سجل تنزيلات المتصفح","الجهاز: NS-WKS-014",
+`<div class="log">2026-04-18 09:41:52
+Profile: j.lee
+File: eicar-test.txt
+Source: https://training.northstar.example/av-validation
+Download result: Completed
+Initiated by: User interaction</div>
+<p>سجل التغيير CHG-2041: تم جدولة تمرين للتحقق من حماية الأجهزة لمجموعة أجهزة التدريب بتاريخ 18 أبريل 2026.</p>`],
+
+["تفاصيل الملف","بيان التدريب: LAB-AV-04",
+`<div class="kv">
+<span>اسم الملف</span><span>eicar-test.txt</span>
+<span>نوع الملف</span><span>ملف نصي</span>
+<span>بيان المختبر</span><span>LAB-AV-04</span>
+<span>الغرض</span><span>التحقق من استجابة مكافحة الفيروسات</span>
+<span>المحتوى</span><span>نمط اختبار EICAR وليس برمجية خبيثة</span>
+<span>المعالجة المتوقعة</span><span>الكشف والعزل</span>
+</div>
+<p>صُمم ملف EICAR لتحفيز برامج مكافحة الفيروسات دون استخدام برمجية خبيثة حقيقية.</p>`],
+
+["حالة حماية الجهاز","18 أبريل 2026 · 09:45 UTC",
+`<div class="kv">
+<span>الحماية الفورية</span><span>مفعلة</span>
+<span>حدث الكشف</span><span>مسجل</span>
+<span>حدث المعالجة</span><span>نجاح العزل</span>
+<span>الملف في مساره الأصلي</span><span>لا</span>
+<span>تنبيهات مرتبطة أخرى</span><span>لا يوجد ضمن بيانات القضية</span>
+<span>اتصال الجهاز</span><span>متصل</span>
+</div>
+<p>يدعم هذا نجاح عزل ملف الاختبار المحدد، لكنه لا يثبت خلو الجهاز من كل مشكلة أمنية أخرى.</p>`]
+],
+questions:[
+["ماذا يمثل الحدث 1116؟",[
+"اكتشاف برمجية خبيثة أو برنامج قد يكون غير مرغوب فيه",
+"تنفيذ عملية عزل بنجاح",
+"اكتمال تسجيل دخول Windows"],0,
+"توثق Microsoft الحدث 1116 باعتباره حدث اكتشاف. إنه يسجل الكشف وليس إجراء المعالجة."],
+
+["أي دليل يسجل الإجراء المتخذ بعد الكشف؟",[
+"سجل تنزيلات المتصفح",
+"سجل الحدث 1117",
+"بيان الملف"],1,
+"يسجل الحدث 1117 إجراءً نفذه Microsoft Defender. في هذه القضية الإجراء هو Quarantine وحالته Succeeded."],
+
+["ما الغرض من ملف اختبار EICAR؟",[
+"تشفير الملفات في تمرين فدية",
+"اختبار استجابة مكافحة الفيروسات دون برمجية خبيثة حقيقية",
+"التحقق من كلمة مرور المستخدم"],1,
+"صُمم EICAR لاختبار منتجات مكافحة الفيروسات دون استخدام فيروس حاسوبي حقيقي."],
+
+["أي معلومة تربط التنزيل بتمرين مصرح به؟",[
+"اسم الجهاز وحده",
+"تصنيف الخطورة المنخفضة",
+"سجل التغيير CHG-2041 وسياق التنزيل التدريبي"],2,
+"يسجل المتصفح التنزيل من بوابة التدريب، ويحدد سجل التغيير تمرين التحقق المجدول."],
+
+["ماذا حدث للملف المكتشف؟",[
+"تم عزله بنجاح",
+"تم السماح له بالتنفيذ",
+"تم نسخه إلى جهاز آخر"],0,
+"يسجل الحدث 1117 إجراء العزل بحالة نجاح. كما توضح لقطة الجهاز أن الملف لم يعد في مساره الأصلي."],
+
+["ما الاستنتاج الأفضل دعماً من الأدلة؟",[
+"حدثت إصابة مؤكدة ببرمجية فدية",
+"أطلق ملف اختبار تنبيه Defender وتم عزله أثناء تمرين مجدول",
+"استُخدم الجهاز لسرقة بيانات الشركة"],1,
+"يحدد بيان المختبر الملف على أنه نمط اختبار EICAR، وتسجل الأحداث الكشف ثم العزل الناجح. لا تدعم الأدلة وجود فدية أو سرقة بيانات."],
+
+["هل تثبت القضية أن الجهاز خالٍ تماماً من جميع التهديدات؟",[
+"نعم، العزل يثبت ذلك",
+"لا، الأدلة تدعم فقط معالجة ملف الاختبار المحدد",
+"نعم، لأن الخطورة منخفضة"],1,
+"يدعم العزل الناجح نتيجة التعامل مع هذا الملف فقط، ولا يثبت غياب تهديدات أخرى."],
+
+["ما الإجراء الأنسب للمحلل؟",[
+"تصعيده باعتباره إصابة نشطة مؤكدة",
+"إغلاقه باعتباره كشف اختبار متوقعاً بعد التوثيق والتأكد من التمرين",
+"تعطيل مكافحة الفيروسات لمنع التنبيهات"],1,
+"تتوافق الأدلة مع تمرين التحقق المجدول ونجاح عزل ملف EICAR الآمن. وثّق السياق والنتيجة."]
+]
+}
+};
+
+let language="en";
+let evidenceIndex=0;
+
+function renderEvidence(){
+ const d=data[language];
+ document.getElementById("tabs").innerHTML=d.tabs.map((x,i)=>
+ `<button class="tab ${i===evidenceIndex?"active":""}" data-index="${i}">${x}</button>`
+ ).join("");
+
+ document.querySelectorAll(".tab").forEach(b=>{
+  b.onclick=()=>{
+   evidenceIndex=Number(b.dataset.index);
+   renderEvidence();
+  };
+ });
+
+ const e=d.evidence[evidenceIndex];
+ document.getElementById("evidence").innerHTML=
+ `<div class="evidence">
+ <div class="ev-head"><b>${e[0]}</b><small>${e[1]}</small></div>
+ <div class="ev-body">${e[2]}</div>
+ </div>`;
+}
+
+function renderQuiz(){
+ const d=data[language];
+ document.getElementById("quiz").innerHTML=d.questions.map((q,i)=>`
+ <div class="question">
+ <p><span class="qnum">Q${String(i+1).padStart(2,"0")}</span>${q[0]}</p>
+ ${q[1].map((answer,j)=>`
+ <label class="choice">
+ <input type="radio" name="q${i}" value="${j}">
+ <span>${answer}</span>
+ </label>`).join("")}
+ </div>`).join("");
+ document.getElementById("result").style.display="none";
+}
+
+function setLanguage(l){
+ language=l;
+ document.documentElement.lang=l;
+ document.documentElement.dir=l==="ar"?"rtl":"ltr";
+
+ document.querySelectorAll("[data-i]").forEach(el=>{
+  el.textContent=data[l][el.dataset.i];
+ });
+
+ document.getElementById("en").classList.toggle("active",l==="en");
+ document.getElementById("ar").classList.toggle("active",l==="ar");
+
+ renderEvidence();
+ renderQuiz();
+}
+
+document.getElementById("en").onclick=()=>setLanguage("en");
+document.getElementById("ar").onclick=()=>setLanguage("ar");
+document.getElementById("reset").onclick=renderQuiz;
+
+document.getElementById("submit").onclick=()=>{
+ const d=data[language];
+ const answers=d.questions.map((q,i)=>
+ document.querySelector(`input[name="q${i}"]:checked`)
+ );
+
+ if(answers.some(a=>!a)){
+  alert(d.missing);
+  return;
+ }
+
+ let score=0;
+ answers.forEach((a,i)=>{
+  if(Number(a.value)===d.questions[i][2])score++;
+ });
+
+ let html=`
+ <div>${d.score}</div>
+ <div class="score">${score} / 8</div>
+ <h3>${d.review}</h3>`;
+
+ d.questions.forEach((q,i)=>{
+  const correct=Number(answers[i].value)===q[2];
+  html+=`
+  <div class="feedback">
+   <strong class="${correct?"good":"bad"}">
+   ${i+1}. ${correct?d.correct:d.incorrect}
+   </strong>
+   <p>${q[3]}</p>
+  </div>`;
+ });
+
+ const result=document.getElementById("result");
+ result.innerHTML=html;
+ result.style.display="block";
+ result.scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+
+setLanguage("en");
+</script>
+</body>
+</html>
